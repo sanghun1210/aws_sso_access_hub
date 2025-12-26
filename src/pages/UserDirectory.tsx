@@ -1,9 +1,10 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useQuery } from "@tanstack/react-query";
 import DataTable from "../components/DataTable";
 import DetailPanel from "../components/DetailPanel";
 import SearchBar from "../components/SearchBar";
-import { users } from "../data/mock";
+import { fetchUsers } from "../api";
 
 type UserRow = {
   id: string;
@@ -16,7 +17,17 @@ type UserRow = {
 export default function UserDirectory() {
   const { t } = useTranslation();
   const [query, setQuery] = useState("");
-  const [selectedId, setSelectedId] = useState(users[0]?.id ?? null);
+  const { data: users = [] } = useQuery({
+    queryKey: ["users"],
+    queryFn: fetchUsers,
+  });
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!selectedId && users.length > 0) {
+      setSelectedId(users[0].id);
+    }
+  }, [selectedId, users]);
 
   const rows: UserRow[] = useMemo(() => {
     return users
@@ -32,7 +43,7 @@ export default function UserDirectory() {
         status: user.status,
         affiliate: user.affiliate.toUpperCase(),
       }));
-  }, [query]);
+  }, [query, users]);
 
   const selected = users.find((user) => user.id === selectedId) ?? users[0];
 

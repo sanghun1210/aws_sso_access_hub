@@ -1,9 +1,10 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useQuery } from "@tanstack/react-query";
 import DataTable from "../components/DataTable";
 import DetailPanel from "../components/DetailPanel";
 import SearchBar from "../components/SearchBar";
-import { groups } from "../data/mock";
+import { fetchGroups } from "../api";
 
 type GroupRow = {
   id: string;
@@ -19,7 +20,17 @@ export default function GroupDirectory() {
   const { t } = useTranslation();
   const [query, setQuery] = useState("");
   const [affiliate, setAffiliate] = useState("all");
-  const [selectedId, setSelectedId] = useState(groups[0]?.id ?? null);
+  const { data: groups = [] } = useQuery({
+    queryKey: ["groups"],
+    queryFn: fetchGroups,
+  });
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!selectedId && groups.length > 0) {
+      setSelectedId(groups[0].id);
+    }
+  }, [groups, selectedId]);
 
   const rows: GroupRow[] = useMemo(() => {
     return groups
@@ -36,7 +47,7 @@ export default function GroupDirectory() {
         projectId: group.projectId,
         members: group.members,
       }));
-  }, [affiliate, query]);
+  }, [affiliate, query, groups]);
 
   const selected = groups.find((group) => group.id === selectedId) ?? groups[0];
 

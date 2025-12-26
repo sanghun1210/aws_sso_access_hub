@@ -1,8 +1,9 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useQuery } from "@tanstack/react-query";
 import DataTable from "../components/DataTable";
 import SearchBar from "../components/SearchBar";
-import { auditLogs } from "../data/mock";
+import { fetchAuditLogs } from "../api";
 
 type AuditRow = {
   id: string;
@@ -16,6 +17,10 @@ type AuditRow = {
 export default function AuditLog() {
   const { t } = useTranslation();
   const [query, setQuery] = useState("");
+  const { data: auditLogs = [] } = useQuery({
+    queryKey: ["auditLogs"],
+    queryFn: fetchAuditLogs,
+  });
 
   const rows: AuditRow[] = useMemo(() => {
     return auditLogs.filter((log) =>
@@ -23,7 +28,7 @@ export default function AuditLog() {
         value.toLowerCase().includes(query.toLowerCase())
       )
     );
-  }, [query]);
+  }, [query, auditLogs]);
 
   return (
     <div className="space-y-6">

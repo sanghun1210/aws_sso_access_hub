@@ -1,9 +1,10 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useQuery } from "@tanstack/react-query";
 import DataTable from "../components/DataTable";
 import DetailPanel from "../components/DetailPanel";
 import SearchBar from "../components/SearchBar";
-import { projects } from "../data/mock";
+import { fetchProjects } from "../api";
 
 type ProjectRow = {
   id: string;
@@ -16,7 +17,17 @@ type ProjectRow = {
 export default function ProjectDirectory() {
   const { t } = useTranslation();
   const [query, setQuery] = useState("");
-  const [selectedId, setSelectedId] = useState(projects[0]?.id ?? null);
+  const { data: projects = [] } = useQuery({
+    queryKey: ["projects"],
+    queryFn: fetchProjects,
+  });
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!selectedId && projects.length > 0) {
+      setSelectedId(projects[0].id);
+    }
+  }, [projects, selectedId]);
 
   const rows: ProjectRow[] = useMemo(() => {
     return projects
@@ -32,7 +43,7 @@ export default function ProjectDirectory() {
         affiliate: project.affiliate.toUpperCase(),
         members: project.members,
       }));
-  }, [query]);
+  }, [query, projects]);
 
   const selected = projects.find((project) => project.id === selectedId) ?? projects[0];
 

@@ -1,8 +1,9 @@
 import { BarChart3, ShieldCheck, Users } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { useQuery } from "@tanstack/react-query";
 import DataTable from "../components/DataTable";
 import StatCard from "../components/StatCard";
-import { dashboardStats } from "../data/mock";
+import { fetchDashboard } from "../api";
 
 type AffiliateRow = {
   id: string;
@@ -11,15 +12,20 @@ type AffiliateRow = {
   groups: number;
 };
 
-const affiliateRows: AffiliateRow[] = dashboardStats.affiliateBreakdown.map((item) => ({
-  id: item.affiliateCode,
-  affiliate: item.affiliateCode.toUpperCase(),
-  users: item.users,
-  groups: item.groups,
-}));
-
 export default function Dashboard() {
   const { t } = useTranslation();
+  const { data: dashboardStats } = useQuery({
+    queryKey: ["dashboard"],
+    queryFn: fetchDashboard,
+  });
+
+  const affiliateRows: AffiliateRow[] =
+    dashboardStats?.affiliateBreakdown.map((item) => ({
+      id: item.affiliateCode,
+      affiliate: item.affiliateCode.toUpperCase(),
+      users: item.users,
+      groups: item.groups,
+    })) ?? [];
 
   return (
     <div className="space-y-6">
@@ -34,19 +40,19 @@ export default function Dashboard() {
       <section className="grid gap-4 lg:grid-cols-3">
         <StatCard
           label={t("dashboard.totalUsers")}
-          value={dashboardStats.userCount.toLocaleString()}
+          value={(dashboardStats?.userCount ?? 0).toLocaleString()}
           trend={t("dashboard.trendUsers")}
           icon={<Users className="h-4 w-4 text-mint-200" />}
         />
         <StatCard
           label={t("dashboard.totalGroups")}
-          value={dashboardStats.groupCount.toLocaleString()}
+          value={(dashboardStats?.groupCount ?? 0).toLocaleString()}
           trend={t("dashboard.trendGroups")}
           icon={<ShieldCheck className="h-4 w-4 text-amber-200" />}
         />
         <StatCard
           label={t("dashboard.totalProjects")}
-          value={dashboardStats.projectCount.toLocaleString()}
+          value={(dashboardStats?.projectCount ?? 0).toLocaleString()}
           trend={t("dashboard.trendProjects")}
           icon={<BarChart3 className="h-4 w-4 text-sky-200" />}
         />
@@ -55,17 +61,17 @@ export default function Dashboard() {
       <section className="grid gap-4 lg:grid-cols-3">
         <div className="rounded-3xl border border-ink-700/60 bg-ink-800/70 p-5 shadow-soft">
           <p className="text-xs uppercase tracking-[0.3em] text-ink-200">{t("dashboard.weeklyChanges")}</p>
-          <p className="mt-4 font-display text-3xl">{dashboardStats.weeklyChanges}</p>
+          <p className="mt-4 font-display text-3xl">{dashboardStats?.weeklyChanges ?? 0}</p>
           <p className="text-xs text-ink-200">{t("dashboard.weeklyChangesHint")}</p>
         </div>
         <div className="rounded-3xl border border-ink-700/60 bg-ink-800/70 p-5 shadow-soft">
           <p className="text-xs uppercase tracking-[0.3em] text-ink-200">{t("dashboard.weeklyNewGroups")}</p>
-          <p className="mt-4 font-display text-3xl">{dashboardStats.weeklyNewGroups}</p>
+          <p className="mt-4 font-display text-3xl">{dashboardStats?.weeklyNewGroups ?? 0}</p>
           <p className="text-xs text-ink-200">{t("dashboard.weeklyNewGroupsHint")}</p>
         </div>
         <div className="rounded-3xl border border-ink-700/60 bg-ink-800/70 p-5 shadow-soft">
           <p className="text-xs uppercase tracking-[0.3em] text-ink-200">{t("dashboard.failedAudits")}</p>
-          <p className="mt-4 font-display text-3xl text-amber-200">{dashboardStats.failedAudits}</p>
+          <p className="mt-4 font-display text-3xl text-amber-200">{dashboardStats?.failedAudits ?? 0}</p>
           <p className="text-xs text-ink-200">{t("dashboard.failedAuditsHint")}</p>
         </div>
       </section>
@@ -75,7 +81,7 @@ export default function Dashboard() {
           <p className="font-display text-xl">{t("dashboard.affiliateSnapshot")}</p>
           <p className="text-sm text-ink-200">{t("dashboard.affiliateSnapshotHint")}</p>
           <div className="mt-5 space-y-3">
-            {dashboardStats.affiliateBreakdown.map((item) => (
+            {(dashboardStats?.affiliateBreakdown ?? []).map((item) => (
               <div key={item.affiliateCode} className="rounded-2xl border border-ink-700/60 bg-ink-900/60 p-4">
                 <div className="flex items-center justify-between">
                   <p className="font-display text-lg">{item.affiliateCode.toUpperCase()}</p>
