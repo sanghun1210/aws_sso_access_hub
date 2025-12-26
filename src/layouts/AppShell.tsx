@@ -1,0 +1,160 @@
+import { useEffect, useState } from "react";
+import { NavLink, Outlet } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import {
+  LayoutDashboard,
+  Users,
+  UserCircle2,
+  Boxes,
+  ClipboardCheck,
+  Bell,
+  ChevronRight,
+  Moon,
+  Sun,
+} from "lucide-react";
+
+const navItems = [
+  { to: "/dashboard", labelKey: "nav.dashboard", icon: LayoutDashboard },
+  { to: "/users", labelKey: "nav.users", icon: UserCircle2 },
+  { to: "/groups", labelKey: "nav.groups", icon: Users },
+  { to: "/projects", labelKey: "nav.projects", icon: Boxes },
+  { to: "/audit", labelKey: "nav.audit", icon: ClipboardCheck },
+];
+
+const THEME_KEY = "dap-theme";
+
+type ThemeMode = "light" | "dark" | "system";
+
+const resolveTheme = (mode: ThemeMode) => {
+  if (mode === "system") {
+    return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  }
+  return mode;
+};
+
+export default function AppShell() {
+  const { t, i18n } = useTranslation();
+  const [mode, setMode] = useState<ThemeMode>("system");
+
+  useEffect(() => {
+    const stored = localStorage.getItem(THEME_KEY) as ThemeMode | null;
+    if (stored) {
+      setMode(stored);
+    }
+  }, []);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    const applyTheme = (theme: "light" | "dark") => {
+      if (theme === "light") {
+        root.classList.add("theme-light");
+      } else {
+        root.classList.remove("theme-light");
+      }
+    };
+
+    const theme = resolveTheme(mode);
+    applyTheme(theme);
+    localStorage.setItem(THEME_KEY, mode);
+
+    if (mode === "system") {
+      const media = window.matchMedia("(prefers-color-scheme: dark)");
+      const handler = () => applyTheme(media.matches ? "dark" : "light");
+      media.addEventListener("change", handler);
+      return () => media.removeEventListener("change", handler);
+    }
+
+    return undefined;
+  }, [mode]);
+
+  const toggleTheme = () => {
+    setMode((prev) => {
+      if (prev === "system") return "light";
+      if (prev === "light") return "dark";
+      return "system";
+    });
+  };
+
+  const toggleLocale = () => {
+    i18n.changeLanguage(i18n.language === "ko" ? "en" : "ko");
+  };
+
+  return (
+    <div className="min-h-screen bg-ink-900 text-ink-100">
+      <div className="relative flex">
+        <aside className="w-72 border-r border-ink-700/60 bg-gradient-to-b from-ink-900 via-ink-900 to-ink-800/90">
+          <div className="px-6 py-6">
+            <div className="flex items-center gap-3">
+              <div className="grid h-11 w-11 place-items-center rounded-2xl bg-mint-600 text-ink-900 font-display text-lg">DH</div>
+              <div>
+                <p className="font-display text-lg">DAP Access Hub</p>
+                <p className="text-xs text-ink-200">SSO Console · MVP</p>
+              </div>
+            </div>
+          </div>
+          <nav className="px-4">
+            <p className="px-3 text-xs uppercase tracking-[0.2em] text-ink-200">{t("common.navigate")}</p>
+            <div className="mt-4 space-y-1">
+              {navItems.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <NavLink
+                    key={item.to}
+                    to={item.to}
+                    className={({ isActive }) =>
+                      [
+                        "group flex items-center justify-between rounded-xl px-3 py-2.5 text-sm transition",
+                        isActive
+                          ? "bg-ink-700/70 text-ink-100 shadow-soft"
+                          : "text-ink-200 hover:bg-ink-800/80 hover:text-ink-100",
+                      ].join(" ")
+                    }
+                  >
+                    <span className="flex items-center gap-3">
+                      <Icon className="h-4 w-4" />
+                      {t(item.labelKey)}
+                    </span>
+                    <ChevronRight className="h-4 w-4 opacity-0 transition group-hover:opacity-100" />
+                  </NavLink>
+                );
+              })}
+            </div>
+          </nav>
+        </aside>
+        <div className="flex min-h-screen flex-1 flex-col">
+          <header className="sticky top-0 z-10 flex items-center justify-between border-b border-ink-700/60 bg-ink-900/90 px-8 py-4 backdrop-blur">
+            <div>
+              <p className="text-sm text-ink-200">{t("header.subtitle")}</p>
+              <p className="font-display text-xl">{t("header.title")}</p>
+            </div>
+            <div className="flex items-center gap-4">
+              <button
+                onClick={toggleTheme}
+                className="rounded-full border border-ink-700/70 p-2 text-ink-200 hover:text-ink-100"
+                aria-label={t("common.toggleTheme")}
+              >
+                {resolveTheme(mode) === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+              </button>
+              <button
+                onClick={toggleLocale}
+                className="rounded-full border border-ink-700/70 px-3 py-1 text-xs text-ink-200 hover:text-ink-100"
+                aria-label={t("common.toggleLanguage")}
+              >
+                {i18n.language === "ko" ? "KO" : "EN"}
+              </button>
+              <button className="rounded-full border border-ink-700/70 p-2 text-ink-200 hover:text-ink-100">
+                <Bell className="h-4 w-4" />
+              </button>
+              <div className="rounded-full border border-ink-700/70 px-3 py-1 text-xs text-ink-200">
+                {t("header.role")}
+              </div>
+            </div>
+          </header>
+          <main className="flex-1 bg-[radial-gradient(circle_at_top,_rgba(47,213,160,0.08),_transparent_55%),radial-gradient(circle_at_bottom,_rgba(74,168,255,0.1),_transparent_50%)] px-8 py-6">
+            <Outlet />
+          </main>
+        </div>
+      </div>
+    </div>
+  );
+}

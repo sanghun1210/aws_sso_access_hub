@@ -1,0 +1,100 @@
+{
+  "nav": {
+    "dashboard": "Dashboard",
+    "users": "User Directory",
+    "groups": "Group Directory",
+    "projects": "Project Directory",
+    "audit": "Audit Log"
+  },
+  "header": {
+    "subtitle": "Identity Center",
+    "title": "Operational Console",
+    "role": "CT Admin"
+  },
+  "dashboard": {
+    "eyebrow": "Operations Overview",
+    "title": "Dashboard",
+    "subtitle": "Track Identity Center & DataZone status at a glance.",
+    "totalUsers": "Total Users",
+    "totalGroups": "Total Groups",
+    "totalProjects": "Total Projects",
+    "weeklyChanges": "Weekly Changes",
+    "weeklyChangesHint": "Changes in the last 7 days",
+    "weeklyNewGroups": "New Groups",
+    "weeklyNewGroupsHint": "New groups this week",
+    "failedAudits": "Failed Audits",
+    "failedAuditsHint": "Error / failed logs",
+    "affiliateSnapshot": "Affiliate Snapshot",
+    "affiliateSnapshotHint": "User & group status by affiliate",
+    "affiliateTable": "Affiliate Table",
+    "affiliateTableHint": "Aggregated by scope",
+    "trendUsers": "Weekly changes +96",
+    "trendGroups": "New groups 14",
+    "trendProjects": "Projects healthy"
+  },
+  "users": {
+    "eyebrow": "Search-first directory",
+    "title": "User Directory",
+    "subtitle": "Quickly find user status and group membership.",
+    "searchPlaceholder": "Name, email, affiliate",
+    "basic": "Basic",
+    "status": "Status",
+    "affiliate": "Affiliate",
+    "groups": "Groups",
+    "projects": "Projects"
+  },
+  "groups": {
+    "eyebrow": "Core operations",
+    "title": "Group Directory",
+    "subtitle": "Manage group metadata and membership.",
+    "create": "Create Project Access Group",
+    "searchPlaceholder": "Group name, project ID, affiliate",
+    "info": "Info",
+    "project": "Project",
+    "members": "Members",
+    "membersHint": "Members (read-only)",
+    "addMember": "Add Member (CoE)",
+    "relations": "Relations",
+    "relationsHint": "Project mappings are shown here."
+  },
+  "projects": {
+    "eyebrow": "DataZone projects",
+    "title": "Project Directory",
+    "subtitle": "Inspect project members and access groups.",
+    "searchPlaceholder": "Project name, ID, affiliate",
+    "overview": "Overview",
+    "members": "Members",
+    "accessGroups": "Access Groups"
+  },
+  "audit": {
+    "eyebrow": "Admin only",
+    "title": "Audit Log",
+    "subtitle": "Track every change event.",
+    "searchPlaceholder": "action, actor, resource",
+    "empty": "No audit logs match the current filter."
+  },
+  "table": {
+    "empty": "No results found."
+  },
+  "columns": {
+    "name": "Name",
+    "email": "Email",
+    "status": "Status",
+    "affiliate": "Affiliate",
+    "group": "Group",
+    "project": "Project",
+    "projectId": "Project ID",
+    "members": "Members",
+    "users": "Users",
+    "groups": "Groups",
+    "time": "Time",
+    "action": "Action",
+    "actor": "Actor",
+    "resource": "Resource"
+  },
+  "common": {
+    "navigate": "Navigate",
+    "toggleTheme": "Toggle theme",
+    "toggleLanguage": "Toggle language"
+  }
+}

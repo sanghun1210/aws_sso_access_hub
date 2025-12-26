@@ -1,0 +1,130 @@
+import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
+import DataTable from "../components/DataTable";
+import DetailPanel from "../components/DetailPanel";
+import SearchBar from "../components/SearchBar";
+import { groups } from "../data/mock";
+
+type GroupRow = {
+  id: string;
+  name: string;
+  affiliate: string;
+  projectId: string;
+  members: number;
+};
+
+const affiliateFilters = ["all", "hds", "pap", "tec"] as const;
+
+export default function GroupDirectory() {
+  const { t } = useTranslation();
+  const [query, setQuery] = useState("");
+  const [affiliate, setAffiliate] = useState("all");
+  const [selectedId, setSelectedId] = useState(groups[0]?.id ?? null);
+
+  const rows: GroupRow[] = useMemo(() => {
+    return groups
+      .filter((group) =>
+        [group.name, group.projectId, group.affiliate].some((value) =>
+          value.toLowerCase().includes(query.toLowerCase())
+        )
+      )
+      .filter((group) => (affiliate === "all" ? true : group.affiliate === affiliate))
+      .map((group) => ({
+        id: group.id,
+        name: group.name,
+        affiliate: group.affiliate.toUpperCase(),
+        projectId: group.projectId,
+        members: group.members,
+      }));
+  }, [affiliate, query]);
+
+  const selected = groups.find((group) => group.id === selectedId) ?? groups[0];
+
+  return (
+    <div className="space-y-6">
+      <section className="flex items-start justify-between">
+        <div>
+          <p className="text-sm text-ink-200">{t("groups.eyebrow")}</p>
+          <h1 className="font-display text-3xl">{t("groups.title")}</h1>
+          <p className="mt-2 text-sm text-ink-200">{t("groups.subtitle")}</p>
+        </div>
+        <button className="rounded-2xl bg-mint-500 px-4 py-2 text-sm font-semibold text-ink-900 shadow-soft">
+          {t("groups.create")}
+        </button>
+      </section>
+
+      <SearchBar
+        value={query}
+        onChange={setQuery}
+        placeholder={t("groups.searchPlaceholder")}
+        filters={
+          <div className="flex items-center gap-2">
+            {affiliateFilters.map((item) => (
+              <button
+                key={item}
+                onClick={() => setAffiliate(item)}
+                className={[
+                  "rounded-full border px-3 py-1 text-xs uppercase",
+                  affiliate === item
+                    ? "border-mint-500 bg-mint-500 text-ink-900"
+                    : "border-ink-700/70 text-ink-200",
+                ].join(" ")}
+              >
+                {item}
+              </button>
+            ))}
+          </div>
+        }
+      />
+
+      <section className="grid gap-6 lg:grid-cols-[1.3fr,1fr]">
+        <div>
+          <DataTable
+            columns={[
+              { key: "name", label: t("columns.group") },
+              { key: "projectId", label: t("columns.project") },
+              { key: "members", label: t("columns.members") },
+              { key: "affiliate", label: t("columns.affiliate") },
+            ]}
+            rows={rows}
+            selectedId={selected?.id}
+            onSelect={(row) => setSelectedId(row.id)}
+            emptyMessage={t("table.empty")}
+          />
+        </div>
+        {selected ? (
+          <DetailPanel title={selected.name} subtitle={selected.description}>
+            <div className="rounded-2xl border border-ink-700/60 bg-ink-900/60 p-4">
+              <p className="text-xs uppercase tracking-[0.3em] text-ink-200">{t("groups.info")}</p>
+              <div className="mt-3 grid grid-cols-2 gap-3 text-sm">
+                <div>
+                  <p className="text-ink-200">{t("columns.affiliate")}</p>
+                  <p>{selected.affiliate.toUpperCase()}</p>
+                </div>
+                <div>
+                  <p className="text-ink-200">{t("groups.project")}</p>
+                  <p>{selected.projectId}</p>
+                </div>
+              </div>
+            </div>
+
+            <div className="rounded-2xl border border-ink-700/60 bg-ink-900/60 p-4">
+              <p className="text-xs uppercase tracking-[0.3em] text-ink-200">{t("groups.members")}</p>
+              <p className="mt-2 text-sm text-ink-200">
+                {t("groups.membersHint")} · {selected.members}
+              </p>
+              <button className="mt-3 rounded-xl border border-ink-700/70 px-3 py-2 text-xs text-ink-200">
+                {t("groups.addMember")}
+              </button>
+            </div>
+
+            <div className="rounded-2xl border border-ink-700/60 bg-ink-900/60 p-4">
+              <p className="text-xs uppercase tracking-[0.3em] text-ink-200">{t("groups.relations")}</p>
+              <p className="mt-2 text-sm text-ink-200">{t("groups.relationsHint")}</p>
+            </div>
+          </DetailPanel>
+        ) : null}
+      </section>
+    </div>
+  );
+}

@@ -1,0 +1,100 @@
+{
+  "nav": {
+    "dashboard": "대시보드",
+    "users": "사용자 디렉토리",
+    "groups": "그룹 디렉토리",
+    "projects": "프로젝트 디렉토리",
+    "audit": "감사 로그"
+  },
+  "header": {
+    "subtitle": "Identity Center",
+    "title": "운영 콘솔",
+    "role": "CT Admin"
+  },
+  "dashboard": {
+    "eyebrow": "운영 요약",
+    "title": "대시보드",
+    "subtitle": "Identity Center와 DataZone 상태를 빠르게 확인하세요.",
+    "totalUsers": "전체 사용자",
+    "totalGroups": "전체 그룹",
+    "totalProjects": "전체 프로젝트",
+    "weeklyChanges": "최근 변경",
+    "weeklyChangesHint": "최근 7일 변경 건수",
+    "weeklyNewGroups": "신규 그룹",
+    "weeklyNewGroupsHint": "이번 주 신규 그룹",
+    "failedAudits": "실패 로그",
+    "failedAuditsHint": "오류/실패 로그",
+    "affiliateSnapshot": "계열사 스냅샷",
+    "affiliateSnapshotHint": "계열사별 사용자/그룹 현황",
+    "affiliateTable": "계열사 테이블",
+    "affiliateTableHint": "권한 스코프 기준 집계",
+    "trendUsers": "주간 변경 +96",
+    "trendGroups": "신규 그룹 14",
+    "trendProjects": "프로젝트 상태 정상"
+  },
+  "users": {
+    "eyebrow": "검색 중심 디렉토리",
+    "title": "사용자 디렉토리",
+    "subtitle": "사용자 상태와 소속 그룹을 빠르게 확인하세요.",
+    "searchPlaceholder": "이름, 이메일, 계열사",
+    "basic": "기본 정보",
+    "status": "상태",
+    "affiliate": "계열사",
+    "groups": "소속 그룹",
+    "projects": "참여 프로젝트"
+  },
+  "groups": {
+    "eyebrow": "핵심 운영 영역",
+    "title": "그룹 디렉토리",
+    "subtitle": "그룹 정보와 멤버십 상태를 관리합니다.",
+    "create": "프로젝트 그룹 생성",
+    "searchPlaceholder": "그룹명, 프로젝트 ID, 계열사",
+    "info": "정보",
+    "project": "프로젝트",
+    "members": "멤버",
+    "membersHint": "멤버 (읽기 전용)",
+    "addMember": "멤버 추가(CoE)",
+    "relations": "연관",
+    "relationsHint": "프로젝트 매핑 정보를 표시합니다."
+  },
+  "projects": {
+    "eyebrow": "DataZone 프로젝트",
+    "title": "프로젝트 디렉토리",
+    "subtitle": "프로젝트 멤버와 그룹을 조회합니다.",
+    "searchPlaceholder": "프로젝트명, ID, 계열사",
+    "overview": "개요",
+    "members": "멤버",
+    "accessGroups": "접근 그룹"
+  },
+  "audit": {
+    "eyebrow": "관리자 전용",
+    "title": "감사 로그",
+    "subtitle": "모든 변경 사항을 추적합니다.",
+    "searchPlaceholder": "action, actor, resource",
+    "empty": "조건에 맞는 감사 로그가 없습니다."
+  },
+  "table": {
+    "empty": "검색 결과가 없습니다."
+  },
+  "columns": {
+    "name": "이름",
+    "email": "이메일",
+    "status": "상태",
+    "affiliate": "계열사",
+    "group": "그룹",
+    "project": "프로젝트",
+    "projectId": "프로젝트 ID",
+    "members": "멤버",
+    "users": "사용자",
+    "groups": "그룹",
+    "time": "시간",
+    "action": "액션",
+    "actor": "실행자",
+    "resource": "대상"
+  },
+  "common": {
+    "navigate": "이동",
+    "toggleTheme": "테마 전환",
+    "toggleLanguage": "언어 전환"
+  }
+}
