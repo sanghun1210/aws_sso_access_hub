@@ -43,3 +43,16 @@
 - 샘플 데이터 형태(프로젝트/그룹/사용자) 제공.
 - CloudTrail Lake의 Phase 1 포함 여부 결정.
 - DCoE 스코프 필터 규칙(계열사 키/메타) 확정.
+
+## 진행 현황(요약)
+- 완료: 권한 모델/권한 매트릭스 정리, 사이트맵 확정, 프론트 프로토타입(다국어 포함), API 스텁/환경 전환 레이어, CDK 스캐폴딩(스택 분리), Data/Auth/Compute/Api/Observability/Frontend 배포 완료.
+- 진행 중: reader/admin Lambda 구현(현재 Python stub), 실제 API 연동, 로딩/에러 UX, Cognito Hosted UI 설정.
+- 보류: Cognito UserPoolClient 교체(generateSecret=false) 이슈로 토큰 교환(코드→토큰) 적용 보류.
+- 보류: Membership Center, Admin Center 세부 기능, bulk/매핑 기능.
+
+## 다음 단계(추천)
+1) 프론트 `VITE_API_MODE=live` 전환 및 API Base URL 적용.
+2) /health 및 /viewer/* 엔드포인트 호출 검증.
+3) Cognito Hosted UI 콜백/로그아웃 URL 설정 및 로그인 플로우 점검.
+   - 로컬 개발: http://localhost:5173/
+4) UserPoolClient 교체 전략 결정(FrontendStack 의존성 해제 후 재배포 등).

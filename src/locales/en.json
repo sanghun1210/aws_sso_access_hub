@@ -95,6 +95,12 @@
   "common": {
     "navigate": "Navigate",
     "toggleTheme": "Toggle theme",
-    "toggleLanguage": "Toggle language"
+    "toggleLanguage": "Toggle language",
+    "signIn": "Sign in",
+    "signOut": "Sign out"
+  },
+  "auth": {
+    "processing": "Signing you in",
+    "redirecting": "Redirecting to dashboard"
   }
 }

@@ -12,6 +12,7 @@ import {
   Moon,
   Sun,
 } from "lucide-react";
+import { handleAuthCallback, isAuthenticated, logout, startLogin } from "../auth";
 
 const navItems = [
   { to: "/dashboard", labelKey: "nav.dashboard", icon: LayoutDashboard },
@@ -35,6 +36,7 @@ const resolveTheme = (mode: ThemeMode) => {
 export default function AppShell() {
   const { t, i18n } = useTranslation();
   const [mode, setMode] = useState<ThemeMode>("system");
+  const [authed, setAuthed] = useState(isAuthenticated());
 
   useEffect(() => {
     const stored = localStorage.getItem(THEME_KEY) as ThemeMode | null;
@@ -66,6 +68,16 @@ export default function AppShell() {
 
     return undefined;
   }, [mode]);
+
+  useEffect(() => {
+    setAuthed(isAuthenticated());
+  }, []);
+
+  useEffect(() => {
+    const onStorage = () => setAuthed(isAuthenticated());
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, []);
 
   const toggleTheme = () => {
     setMode((prev) => {
@@ -128,6 +140,24 @@ export default function AppShell() {
               <p className="font-display text-xl">{t("header.title")}</p>
             </div>
             <div className="flex items-center gap-4">
+              {authed ? (
+                <button
+                  onClick={() => {
+                    logout();
+                    setAuthed(false);
+                  }}
+                  className="rounded-full border border-ink-700/70 px-3 py-1 text-xs text-ink-200 hover:text-ink-100"
+                >
+                  {t("common.signOut")}
+                </button>
+              ) : (
+                <button
+                  onClick={() => startLogin()}
+                  className="rounded-full border border-ink-700/70 px-3 py-1 text-xs text-ink-200 hover:text-ink-100"
+                >
+                  {t("common.signIn")}
+                </button>
+              )}
               <button
                 onClick={toggleTheme}
                 className="rounded-full border border-ink-700/70 p-2 text-ink-200 hover:text-ink-100"

@@ -24,6 +24,8 @@ export class AuthStack extends Stack {
     this.userPoolClient = new UserPoolClient(this, "UserPoolClient", {
       userPool: this.userPool,
       oAuth: {
+        callbackUrls: ["http://localhost:5173/auth/callback"],
+        logoutUrls: ["http://localhost:5173/"],
         flows: {
           authorizationCodeGrant: true,
         },

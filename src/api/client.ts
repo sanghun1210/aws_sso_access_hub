@@ -1,3 +1,5 @@
+import { getAccessToken } from "../auth";
+
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "";
 
 const buildUrl = (path: string) => {
@@ -6,10 +8,12 @@ const buildUrl = (path: string) => {
 };
 
 export async function fetchJson<T>(path: string, init?: RequestInit): Promise<T> {
+  const token = getAccessToken();
   const response = await fetch(buildUrl(path), {
     ...init,
     headers: {
       "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...(init?.headers ?? {}),
     },
   });

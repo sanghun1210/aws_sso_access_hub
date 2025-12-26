@@ -5,6 +5,7 @@ import UserDirectory from "./pages/UserDirectory";
 import GroupDirectory from "./pages/GroupDirectory";
 import ProjectDirectory from "./pages/ProjectDirectory";
 import AuditLog from "./pages/AuditLog";
+import AuthCallback from "./pages/AuthCallback";
 
 export default function App() {
   return (
@@ -16,6 +17,7 @@ export default function App() {
         <Route path="/groups" element={<GroupDirectory />} />
         <Route path="/projects" element={<ProjectDirectory />} />
         <Route path="/audit" element={<AuditLog />} />
+        <Route path="/auth/callback" element={<AuthCallback />} />
       </Route>
     </Routes>
   );

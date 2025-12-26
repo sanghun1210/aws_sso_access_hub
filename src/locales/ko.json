@@ -95,6 +95,12 @@
   "common": {
     "navigate": "이동",
     "toggleTheme": "테마 전환",
-    "toggleLanguage": "언어 전환"
+    "toggleLanguage": "언어 전환",
+    "signIn": "로그인",
+    "signOut": "로그아웃"
+  },
+  "auth": {
+    "processing": "로그인 처리 중",
+    "redirecting": "대시보드로 이동 중"
   }
 }

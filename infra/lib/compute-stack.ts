@@ -4,6 +4,7 @@ import { LambdaFunction } from "aws-cdk-lib/aws-events-targets";
 import { Runtime, Function as LambdaFunctionConstruct, Code } from "aws-cdk-lib/aws-lambda";
 import { Construct } from "constructs";
 import { Table } from "aws-cdk-lib/aws-dynamodb";
+import { PolicyStatement } from "aws-cdk-lib/aws-iam";
 
 export type ComputeStackProps = StackProps & {
   auditTable: Table;
@@ -20,9 +21,13 @@ export class ComputeStack extends Stack {
     const commonEnv = {
       AUDIT_TABLE_NAME: props.auditTable.tableName,
       CATALOG_TABLE_NAME: props.catalogTable.tableName,
+      SSO_INSTANCE_ARN: this.node.tryGetContext("ssoInstanceArn") ?? "",
+      IDENTITY_STORE_ID: this.node.tryGetContext("identityStoreId") ?? "",
+      CORS_ORIGIN: this.node.tryGetContext("corsOrigin") ?? "http://localhost:5173",
     };
 
     this.readerLambda = new LambdaFunctionConstruct(this, "ReaderLambda", {
+      functionName: "datagov-dap-accesshub-reader-lambda",
       runtime: Runtime.PYTHON_3_11,
       handler: "handler.handler",
       code: Code.fromAsset("lambda/reader"),
@@ -31,6 +36,7 @@ export class ComputeStack extends Stack {
     });
 
     this.adminLambda = new LambdaFunctionConstruct(this, "AdminLambda", {
+      functionName: "datagov-dap-accesshub-admin-lambda",
       runtime: Runtime.PYTHON_3_11,
       handler: "handler.handler",
       code: Code.fromAsset("lambda/admin"),
@@ -41,6 +47,35 @@ export class ComputeStack extends Stack {
     props.auditTable.grantWriteData(this.adminLambda);
     props.catalogTable.grantReadWriteData(this.adminLambda);
     props.catalogTable.grantReadData(this.readerLambda);
+
+    this.readerLambda.addToRolePolicy(
+      new PolicyStatement({
+        actions: [
+          "identitystore:ListUsers",
+          "identitystore:DescribeUser",
+          "identitystore:ListGroups",
+          "identitystore:DescribeGroup",
+          "identitystore:ListGroupMemberships",
+          "sso:ListAccountAssignments",
+          "sso:ListAccountsForProvisionedPermissionSet",
+          "organizations:ListAccounts",
+        ],
+        resources: ["*"],
+      })
+    );
+
+    this.adminLambda.addToRolePolicy(
+      new PolicyStatement({
+        actions: [
+          "identitystore:CreateGroup",
+          "identitystore:UpdateGroup",
+          "identitystore:DeleteGroup",
+          "identitystore:CreateGroupMembership",
+          "identitystore:DeleteGroupMembership",
+        ],
+        resources: ["*"],
+      })
+    );
 
     const syncRule = new Rule(this, "CatalogSyncRule", {
       schedule: Schedule.rate(Duration.minutes(30)),
