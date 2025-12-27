@@ -47,6 +47,7 @@ export class ComputeStack extends Stack {
     props.auditTable.grantWriteData(this.adminLambda);
     props.catalogTable.grantReadWriteData(this.adminLambda);
     props.catalogTable.grantReadData(this.readerLambda);
+    props.auditTable.grantReadData(this.readerLambda);
 
     this.readerLambda.addToRolePolicy(
       new PolicyStatement({
