@@ -6,6 +6,8 @@ from datetime import datetime, timedelta
 import boto3
 from boto3.dynamodb.conditions import Attr, Key
 
+from group_parser import derive_affiliate_code, parse_group_metadata
+
 CATALOG_TABLE_NAME = os.environ.get("CATALOG_TABLE_NAME", "")
 AUDIT_TABLE_NAME = os.environ.get("AUDIT_TABLE_NAME", "")
 
@@ -15,16 +17,6 @@ audit_table = dynamodb.Table(AUDIT_TABLE_NAME) if AUDIT_TABLE_NAME else None
 orgs_client = boto3.client("organizations")
 identitystore_client = boto3.client("identitystore")
 IDENTITY_STORE_ID = os.environ.get("IDENTITY_STORE_ID", "")
-
-AFFILIATE_MAP = {
-    "한솔제지": "pap",
-    "한솔PNS": "pns",
-    "한솔아이원스": "ion",
-    "한솔테크닉스": "tec",
-    "한솔홈데코": "hco",
-    "한솔홀딩스": "hds",
-    "한솔로지스틱스": "lgs",
-}
 
 
 def _cors_headers():
@@ -203,26 +195,6 @@ def _parse_date(value, fallback):
         return fallback
 
 
-def _normalize_org_name(value):
-    if not value:
-        return ""
-    name = value.strip()
-    for suffix in ["(주)", "(주 )"]:
-        name = name.replace(suffix, "")
-    if "(" in name:
-        name = name.split("(", 1)[0].strip()
-    return name
-
-
-def _derive_affiliate_code(display_name):
-    if not display_name:
-        return ""
-    for split_token in [" - ", "-"]:
-        if split_token in display_name:
-            display_name = display_name.split(split_token, 1)[0]
-            break
-    org_name = _normalize_org_name(display_name)
-    return AFFILIATE_MAP.get(org_name, "")
 
 
 def _count_audit_by_day(action=None, status=None, days=7):
@@ -464,6 +436,7 @@ def _sync_catalog():
     now = datetime.utcnow().isoformat(timespec="seconds") + "Z"
     user_count = 0
     group_count = 0
+    derived_projects = {}
     next_token = None
 
     with catalog_table.batch_writer() as batch:
@@ -512,6 +485,12 @@ def _sync_catalog():
                 group_id = group.get("GroupId", "")
                 if not group_id:
                     continue
+                group_name = group.get("DisplayName", "") or ""
+                group_meta = _parse_group_metadata(group_name)
+                affiliate_code = group_meta.get("affiliateCode", "")
+                project_id = group_meta.get("projectId", "")
+                project_key = group_meta.get("projectKey", "")
+                group_type = group_meta.get("groupType", "SSO")
                 batch.put_item(
                     Item={
                         "pk": f"group#{group_id}",
@@ -519,15 +498,67 @@ def _sync_catalog():
                         "type": "group",
                         "createdAt": now,
                         "groupId": group_id,
-                        "groupName": group.get("DisplayName", ""),
-                        "groupType": "SSO",
+                        "groupName": group_name,
+                        "groupType": group_type,
+                        "affiliateCode": affiliate_code,
+                        "projectId": project_id,
+                        "projectKey": project_key,
                         "source": "identitystore",
                     }
                 )
+                if project_id:
+                    project_entry = derived_projects.setdefault(
+                        project_id,
+                        {
+                            "projectId": project_id,
+                            "projectKey": project_key,
+                            "affiliateCode": affiliate_code,
+                            "groups": set(),
+                        },
+                    )
+                    if project_key and not project_entry.get("projectKey"):
+                        project_entry["projectKey"] = project_key
+                    if affiliate_code and not project_entry.get("affiliateCode"):
+                        project_entry["affiliateCode"] = affiliate_code
+                    project_entry["groups"].add(group_name)
                 group_count += 1
             next_token = response.get("NextToken")
             if not next_token:
                 break
+
+    project_count = 0
+    for project_id, entry in derived_projects.items():
+        groups = sorted(entry.get("groups", set()))
+        project_key = entry.get("projectKey", "")
+        affiliate_code = entry.get("affiliateCode", "")
+        project_name = project_key or project_id
+        catalog_table.update_item(
+            Key={"pk": f"project#{project_id}", "sk": "meta"},
+            UpdateExpression=(
+                "SET #type = if_not_exists(#type, :type), "
+                "createdAt = if_not_exists(createdAt, :createdAt), "
+                "projectId = if_not_exists(projectId, :projectId), "
+                "projectKey = if_not_exists(projectKey, :projectKey), "
+                "projectName = if_not_exists(projectName, :projectName), "
+                "affiliateCode = if_not_exists(affiliateCode, :affiliateCode), "
+                "#source = if_not_exists(#source, :source), "
+                "#groups = if_not_exists(#groups, :groups), "
+                "memberCount = if_not_exists(memberCount, :memberCount)"
+            ),
+            ExpressionAttributeNames={"#type": "type", "#source": "source", "#groups": "groups"},
+            ExpressionAttributeValues={
+                ":type": "project",
+                ":createdAt": now,
+                ":projectId": project_id,
+                ":projectKey": project_key,
+                ":projectName": project_name,
+                ":affiliateCode": affiliate_code,
+                ":source": "derived",
+                ":groups": groups,
+                ":memberCount": 0,
+            },
+        )
+        project_count += 1
 
     return _response(
         {
@@ -535,6 +566,7 @@ def _sync_catalog():
             "timestamp": now,
             "syncedUsers": user_count,
             "syncedGroups": group_count,
+            "syncedProjects": project_count,
         }
     )
 

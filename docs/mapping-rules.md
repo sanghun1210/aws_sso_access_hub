@@ -23,6 +23,14 @@
   - `HDS-DZ-c65zp4tzsggyzc-C-Owner`
 - 그룹명/description은 표시용이며, 권한 판정에는 사용하지 않는다.
 
+## 그룹 타입 분류 규칙(운영 보강)
+- DZ 그룹: `*-DZ-*` 또는 `DZ-*` 형태면 DZ로 분류하고 프로젝트 매핑 수행.
+- QS 그룹: `{AFF}-QS-*`는 별도 타입으로 분류(QS), 프로젝트 매핑은 하지 않음.
+- 관리형 그룹: `Hansol-*` 또는 `*-DCoE-*`가 포함된 그룹은 CONTROL로 분류.
+- AWS 관리 그룹: `AWS*` 접두는 AWS 타입으로 분류.
+- 비표준/기타 그룹: affiliate 토큰이 포함되면 `affiliateCode`만 저장하고 프로젝트 매핑은 하지 않음.
+- 잘못된 DZ 패턴(Hansol-DZ-*)은 CONTROL로 처리해 프로젝트 매핑에서 제외.
+
 ## 입력 매핑 규칙(관리 API 기준)
 - `affiliateCode` 입력은 대/소문자 모두 허용, 저장 시 소문자 정규화.
 - `projectId` 입력은 다음 순서로 매핑:
