@@ -6,6 +6,21 @@ import GroupDirectory from "./pages/GroupDirectory";
 import ProjectDirectory from "./pages/ProjectDirectory";
 import AuditLog from "./pages/AuditLog";
 import AuthCallback from "./pages/AuthCallback";
+import { canAccess, getUserRole } from "./access";
+import type { AccessKey } from "./access";
+
+type AccessRouteProps = {
+  access: AccessKey;
+  element: JSX.Element;
+};
+
+function AccessRoute({ access, element }: AccessRouteProps) {
+  const role = getUserRole();
+  if (!canAccess(role, access)) {
+    return <Navigate to="/dashboard" replace />;
+  }
+  return element;
+}
 
 export default function App() {
   return (
@@ -14,9 +29,9 @@ export default function App() {
         <Route index element={<Navigate to="/dashboard" replace />} />
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/users" element={<UserDirectory />} />
-        <Route path="/groups" element={<GroupDirectory />} />
+        <Route path="/groups" element={<AccessRoute access="groups" element={<GroupDirectory />} />} />
         <Route path="/projects" element={<ProjectDirectory />} />
-        <Route path="/audit" element={<AuditLog />} />
+        <Route path="/audit" element={<AccessRoute access="audit" element={<AuditLog />} />} />
         <Route path="/auth/callback" element={<AuthCallback />} />
       </Route>
     </Routes>

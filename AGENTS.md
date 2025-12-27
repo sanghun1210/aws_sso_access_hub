@@ -216,6 +216,8 @@
 - 초기 Project Access Group 생성은 DZ(데이터 포털 전용)만 허용.
 - 그룹 메타(계열사/타입/프로젝트)는 Catalog 기준으로 관리.
 - 모든 대화와 커밋은 한글로 진행.
+- Cognito SPA 로그인은 PKCE + public client(generateSecret=false) 사용.
+- 프론트는 id_token을 기본 토큰으로 사용(API Gateway Cognito Authorizer 대응).
 
 ## CDK 스택 구성(초안)
 - DataStack: DynamoDB Audit/Catalog 테이블, TTL 설정.
@@ -224,6 +226,16 @@
 - ApiStack: API Gateway(REST) + Cognito Authorizer, /viewer/**, /admin/**.
 - ObservabilityStack: CloudWatch Logs/Alarm, SNS 알림.
 - FrontendStack: Amplify Hosting, VITE_* 환경변수.
+
+## 리소스/스택 네이밍(고정)
+- Stack 이름: datagov-dap-accesshub-{data|auth|compute|api|observability|frontend}
+- DynamoDB 테이블: datagov-dap-accesshub-audit-table, datagov-dap-accesshub-catalog-table
+- Cognito UserPool: datagov-dap-accesshub-userpool
+- Cognito UserPoolClient: datagov-dap-accesshub-userpool-client (기존), datagov-dap-accesshub-userpool-client-public (SPA)
+- Lambda 함수명: datagov-dap-accesshub-reader-lambda, datagov-dap-accesshub-admin-lambda
+- EventBridge Rule: datagov-dap-accesshub-catalog-sync-rule
+- SNS Topic: datagov-dap-accesshub-alarm-topic
+- CloudWatch Alarm: datagov-dap-accesshub-reader-errors-alarm, datagov-dap-accesshub-admin-errors-alarm
 
 ## IAM 최소권한(초안)
 - reader Lambda

@@ -102,5 +102,10 @@
   "auth": {
     "processing": "Signing you in",
     "redirecting": "Redirecting to dashboard"
+  },
+  "profile": {
+    "groupsTitle": "Groups",
+    "groupsMissing": "Group claim missing",
+    "groupsEmpty": "No groups"
   }
 }

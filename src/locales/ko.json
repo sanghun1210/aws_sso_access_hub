@@ -102,5 +102,10 @@
   "auth": {
     "processing": "로그인 처리 중",
     "redirecting": "대시보드로 이동 중"
+  },
+  "profile": {
+    "groupsTitle": "그룹",
+    "groupsMissing": "그룹 정보 없음 (cognito:groups 미포함)",
+    "groupsEmpty": "그룹 없음"
   }
 }

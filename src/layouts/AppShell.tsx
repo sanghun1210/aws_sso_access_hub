@@ -13,13 +13,22 @@ import {
   Sun,
 } from "lucide-react";
 import { getUserProfile, handleAuthCallback, isAuthenticated, logout, startLogin } from "../auth";
+import type { LucideIcon } from "lucide-react";
+import { canAccess, getRoleFromProfile } from "../access";
 
-const navItems = [
-  { to: "/dashboard", labelKey: "nav.dashboard", icon: LayoutDashboard },
-  { to: "/users", labelKey: "nav.users", icon: UserCircle2 },
-  { to: "/groups", labelKey: "nav.groups", icon: Users },
-  { to: "/projects", labelKey: "nav.projects", icon: Boxes },
-  { to: "/audit", labelKey: "nav.audit", icon: ClipboardCheck },
+type NavItem = {
+  to: string;
+  labelKey: string;
+  icon: LucideIcon;
+  access: Parameters<typeof canAccess>[1];
+};
+
+const navItems: NavItem[] = [
+  { to: "/dashboard", labelKey: "nav.dashboard", icon: LayoutDashboard, access: "dashboard" },
+  { to: "/users", labelKey: "nav.users", icon: UserCircle2, access: "users" },
+  { to: "/groups", labelKey: "nav.groups", icon: Users, access: "groups" },
+  { to: "/projects", labelKey: "nav.projects", icon: Boxes, access: "projects" },
+  { to: "/audit", labelKey: "nav.audit", icon: ClipboardCheck, access: "audit" },
 ];
 
 const THEME_KEY = "dap-theme";
@@ -41,6 +50,8 @@ export default function AppShell() {
   const [profile, setProfile] = useState(getUserProfile());
   const profileRef = useRef<HTMLDivElement | null>(null);
   const location = useLocation();
+  const groupsStatus = profile?.groupsStatus ?? "missing";
+  const role = getRoleFromProfile(profile);
 
   useEffect(() => {
     const stored = localStorage.getItem(THEME_KEY) as ThemeMode | null;
@@ -127,7 +138,7 @@ export default function AppShell() {
           <nav className="px-4">
             <p className="px-3 text-xs uppercase tracking-[0.2em] text-ink-200">{t("common.navigate")}</p>
             <div className="mt-4 space-y-1">
-              {navItems.map((item) => {
+              {navItems.filter((item) => canAccess(role, item.access)).map((item) => {
                 const Icon = item.icon;
                 return (
                   <NavLink
@@ -201,9 +212,11 @@ export default function AppShell() {
                         {profile?.username ? `@${profile.username}` : "계정 정보 없음"}
                       </div>
                       <div className="mt-4">
-                        <p className="text-[11px] uppercase tracking-[0.18em] text-ink-400">Groups</p>
+                        <p className="text-[11px] uppercase tracking-[0.18em] text-ink-400">
+                          {t("profile.groupsTitle")}
+                        </p>
                         <div className="mt-2 space-y-1">
-                          {profile?.groups?.length ? (
+                          {groupsStatus === "loaded" ? (
                             profile.groups.slice(0, 4).map((group) => (
                               <div
                                 key={group}
@@ -213,7 +226,9 @@ export default function AppShell() {
                               </div>
                             ))
                           ) : (
-                            <div className="text-xs text-ink-400">그룹 없음</div>
+                            <div className="text-xs text-ink-400">
+                              {groupsStatus === "missing" ? t("profile.groupsMissing") : t("profile.groupsEmpty")}
+                            </div>
                           )}
                         </div>
                       </div>

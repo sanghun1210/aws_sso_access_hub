@@ -5,6 +5,7 @@ import DataTable from "../components/DataTable";
 import DetailPanel from "../components/DetailPanel";
 import SearchBar from "../components/SearchBar";
 import { fetchGroups } from "../api";
+import { canManageGroups, getUserRole } from "../access";
 
 type GroupRow = {
   id: string;
@@ -25,6 +26,7 @@ export default function GroupDirectory() {
     queryFn: fetchGroups,
   });
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const canManage = canManageGroups(getUserRole());
 
   useEffect(() => {
     if (!selectedId && groups.length > 0) {
@@ -59,9 +61,11 @@ export default function GroupDirectory() {
           <h1 className="font-display text-3xl">{t("groups.title")}</h1>
           <p className="mt-2 text-sm text-ink-200">{t("groups.subtitle")}</p>
         </div>
-        <button className="rounded-2xl bg-mint-500 px-4 py-2 text-sm font-semibold text-ink-900 shadow-soft">
-          {t("groups.create")}
-        </button>
+        {canManage ? (
+          <button className="rounded-2xl bg-mint-500 px-4 py-2 text-sm font-semibold text-ink-900 shadow-soft">
+            {t("groups.create")}
+          </button>
+        ) : null}
       </section>
 
       <SearchBar
@@ -124,9 +128,11 @@ export default function GroupDirectory() {
               <p className="mt-2 text-sm text-ink-200">
                 {t("groups.membersHint")} · {selected.members}
               </p>
-              <button className="mt-3 rounded-xl border border-ink-700/70 px-3 py-2 text-xs text-ink-200">
-                {t("groups.addMember")}
-              </button>
+              {canManage ? (
+                <button className="mt-3 rounded-xl border border-ink-700/70 px-3 py-2 text-xs text-ink-200">
+                  {t("groups.addMember")}
+                </button>
+              ) : null}
             </div>
 
             <div className="rounded-2xl border border-ink-700/60 bg-ink-900/60 p-4">

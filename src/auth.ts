@@ -62,6 +62,13 @@ type IdTokenClaims = {
   preferred_username?: string;
 };
 
+export type UserProfile = {
+  email: string;
+  username: string;
+  groups: string[];
+  groupsStatus: "loaded" | "empty" | "missing";
+};
+
 const decodeJwtPayload = (token: string): IdTokenClaims | null => {
   const parts = token.split(".");
   if (parts.length < 2) return null;
@@ -81,13 +88,15 @@ export const getIdTokenClaims = () => {
   return decodeJwtPayload(token);
 };
 
-export const getUserProfile = () => {
+export const getUserProfile = (): UserProfile | null => {
   const claims = getIdTokenClaims();
   if (!claims) return null;
   const email = claims.email ?? "";
   const username = claims.preferred_username ?? claims["cognito:username"] ?? "";
+  const hasGroupsClaim = Object.prototype.hasOwnProperty.call(claims, "cognito:groups");
   const groups = Array.isArray(claims["cognito:groups"]) ? claims["cognito:groups"] : [];
-  return { email, username, groups };
+  const groupsStatus = hasGroupsClaim ? (groups.length ? "loaded" : "empty") : "missing";
+  return { email, username, groups, groupsStatus };
 };
 
 export const startLogin = async () => {
