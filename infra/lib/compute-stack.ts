@@ -73,6 +73,7 @@ export class ComputeStack extends Stack {
           "identitystore:DeleteGroup",
           "identitystore:CreateGroupMembership",
           "identitystore:DeleteGroupMembership",
+          "identitystore:ListGroupMemberships",
         ],
         resources: ["*"],
       })
