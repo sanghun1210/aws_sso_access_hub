@@ -4,6 +4,10 @@ import { useQuery } from "@tanstack/react-query";
 import DataTable from "../components/DataTable";
 import StatCard from "../components/StatCard";
 import { fetchDashboard } from "../api";
+import { startLogin } from "../auth";
+import ErrorState from "../components/ErrorState";
+import { isUnauthorizedError } from "../api/client";
+import LoadingState from "../components/LoadingState";
 
 type AffiliateRow = {
   id: string;
@@ -14,10 +18,55 @@ type AffiliateRow = {
 
 export default function Dashboard() {
   const { t } = useTranslation();
-  const { data: dashboardStats } = useQuery({
+  const {
+    data: dashboardStats,
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ["dashboard"],
     queryFn: fetchDashboard,
   });
+  const unauthorized = isUnauthorizedError(error);
+
+  if (isLoading) {
+    return (
+      <div className="space-y-6">
+        <section className="flex items-start justify-between">
+          <div>
+            <p className="text-sm text-ink-200">{t("dashboard.eyebrow")}</p>
+            <h1 className="font-display text-3xl">{t("dashboard.title")}</h1>
+            <p className="mt-2 text-sm text-ink-200">{t("dashboard.subtitle")}</p>
+          </div>
+        </section>
+        <LoadingState title={t("common.loading")} description={t("common.loadingHint")} variant="dashboard" />
+      </div>
+    );
+  }
+
+  if (isError) {
+    return (
+      <div className="space-y-6">
+        <section className="flex items-start justify-between">
+          <div>
+            <p className="text-sm text-ink-200">{t("dashboard.eyebrow")}</p>
+            <h1 className="font-display text-3xl">{t("dashboard.title")}</h1>
+            <p className="mt-2 text-sm text-ink-200">{t("dashboard.subtitle")}</p>
+          </div>
+        </section>
+        <ErrorState
+          title={unauthorized ? t("errors.unauthorizedTitle") : t("errors.fetchTitle")}
+          description={unauthorized ? t("errors.unauthorizedDescription") : t("errors.fetchDescription")}
+          onRetry={() => refetch()}
+          onLogin={() => startLogin()}
+          showLogin={unauthorized}
+          retryLabel={t("errors.retry")}
+          loginLabel={t("errors.signIn")}
+        />
+      </div>
+    );
+  }
 
   const affiliateRows: AffiliateRow[] =
     dashboardStats?.affiliateBreakdown.map((item) => ({

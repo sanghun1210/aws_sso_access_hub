@@ -97,11 +97,21 @@
     "toggleTheme": "테마 전환",
     "toggleLanguage": "언어 전환",
     "signIn": "로그인",
-    "signOut": "로그아웃"
+    "signOut": "로그아웃",
+    "loading": "불러오는 중",
+    "loadingHint": "잠시만 기다려 주세요."
   },
   "auth": {
     "processing": "로그인 처리 중",
     "redirecting": "대시보드로 이동 중"
+  },
+  "errors": {
+    "unauthorizedTitle": "인증이 필요합니다.",
+    "unauthorizedDescription": "세션이 만료되었거나 권한이 없습니다. 다시 로그인해 주세요.",
+    "fetchTitle": "데이터를 불러오지 못했습니다.",
+    "fetchDescription": "잠시 후 다시 시도하거나 새로고침해 주세요.",
+    "retry": "다시 시도",
+    "signIn": "로그인"
   },
   "profile": {
     "roleLabel": "역할",

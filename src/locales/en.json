@@ -97,11 +97,21 @@
     "toggleTheme": "Toggle theme",
     "toggleLanguage": "Toggle language",
     "signIn": "Sign in",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "loading": "Loading",
+    "loadingHint": "Please wait a moment."
   },
   "auth": {
     "processing": "Signing you in",
     "redirecting": "Redirecting to dashboard"
+  },
+  "errors": {
+    "unauthorizedTitle": "Sign in required.",
+    "unauthorizedDescription": "Your session expired or you lack permission. Please sign in again.",
+    "fetchTitle": "We couldn't load the data.",
+    "fetchDescription": "Try again in a moment or refresh the page.",
+    "retry": "Retry",
+    "signIn": "Sign in"
   },
   "profile": {
     "roleLabel": "Role",
