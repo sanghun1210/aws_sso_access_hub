@@ -28,7 +28,8 @@ type GroupResponse = {
   affiliate: string;
   projectId: string;
   type: string;
-  members: number;
+  members?: number;
+  memberCount?: number;
   description?: string;
 };
 

@@ -31,7 +31,8 @@ export class ComputeStack extends Stack {
       runtime: Runtime.PYTHON_3_11,
       handler: "handler.handler",
       code: Code.fromAsset("lambda/reader"),
-      timeout: Duration.seconds(10),
+      timeout: Duration.seconds(30),
+      memorySize: 512,
       environment: commonEnv,
     });
 

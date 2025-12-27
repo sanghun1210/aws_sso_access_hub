@@ -32,7 +32,7 @@ def _response(payload, status_code=200):
     return {
         "statusCode": status_code,
         "headers": {"Content-Type": "application/json", **_cors_headers()},
-        "body": json.dumps(payload),
+        "body": json.dumps(payload, default=str),
     }
 
 
@@ -379,14 +379,15 @@ def _list_identitystore_groups(params, request_id):
     response = identitystore_client.list_groups(**kwargs)
     items = []
     for group in response.get("Groups", []):
+        group_id = group.get("GroupId", "")
         items.append(
             {
-                "id": group.get("GroupId", ""),
+                "id": group_id,
                 "name": group.get("DisplayName", ""),
                 "affiliate": "",
                 "projectId": "",
                 "type": "",
-                "members": 0,
+                "members": _count_group_members(group_id) if group_id else 0,
             }
         )
     payload = _base_payload(items, response.get("NextToken"), request_id)
@@ -425,6 +426,23 @@ def _list_identitystore_users(params, request_id):
         )
     payload = _base_payload(items, response.get("NextToken"), request_id)
     return _response(payload)
+
+
+def _count_group_members(group_id):
+    if not IDENTITY_STORE_ID or not group_id:
+        return 0
+    total = 0
+    next_token = None
+    while True:
+        kwargs = {"IdentityStoreId": IDENTITY_STORE_ID, "GroupId": group_id, "MaxResults": 50}
+        if next_token:
+            kwargs["NextToken"] = next_token
+        response = identitystore_client.list_group_memberships(**kwargs)
+        total += len(response.get("GroupMemberships", []))
+        next_token = response.get("NextToken")
+        if not next_token:
+            break
+    return total
 
 
 def _sync_catalog():
@@ -491,6 +509,7 @@ def _sync_catalog():
                 project_id = group_meta.get("projectId", "")
                 project_key = group_meta.get("projectKey", "")
                 group_type = group_meta.get("groupType", "SSO")
+                member_count = _count_group_members(group_id)
                 item = {
                     "pk": f"group#{group_id}",
                     "sk": "meta",
@@ -501,6 +520,7 @@ def _sync_catalog():
                     "groupType": group_type,
                     "projectId": project_id,
                     "projectKey": project_key,
+                    "memberCount": member_count,
                     "source": "identitystore",
                 }
                 if affiliate_code:

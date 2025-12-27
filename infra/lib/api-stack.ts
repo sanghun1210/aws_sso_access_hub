@@ -51,6 +51,18 @@ export class ApiStack extends Stack {
       responseHeaders: corsHeaders,
     });
 
+    new GatewayResponse(this, "Default4xxResponse", {
+      restApi: this.api,
+      type: ResponseType.DEFAULT_4XX,
+      responseHeaders: corsHeaders,
+    });
+
+    new GatewayResponse(this, "Default5xxResponse", {
+      restApi: this.api,
+      type: ResponseType.DEFAULT_5XX,
+      responseHeaders: corsHeaders,
+    });
+
     const authorizer = new CognitoUserPoolsAuthorizer(this, "CognitoAuthorizer", {
       cognitoUserPools: [props.userPool],
     });

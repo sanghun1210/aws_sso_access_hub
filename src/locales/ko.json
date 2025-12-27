@@ -53,6 +53,8 @@
     "project": "프로젝트",
     "members": "멤버",
     "membersHint": "멤버 (읽기 전용)",
+    "membersEmpty": "표시할 멤버가 없습니다.",
+    "membersUnavailable": "멤버 정보를 불러올 수 없습니다.",
     "addMember": "멤버 추가(CoE)",
     "relations": "연관",
     "relationsHint": "프로젝트 매핑 정보를 표시합니다."

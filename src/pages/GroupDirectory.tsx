@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import DataTable from "../components/DataTable";
 import DetailPanel from "../components/DetailPanel";
 import SearchBar from "../components/SearchBar";
-import { fetchGroups } from "../api";
+import { fetchGroups, fetchUsers } from "../api";
 import { canManageGroups, getUserRole } from "../access";
 import { startLogin } from "../auth";
 import ErrorState from "../components/ErrorState";
@@ -19,6 +19,25 @@ type GroupRow = {
   members: number;
 };
 
+type Group = {
+  id: string;
+  name: string;
+  affiliate: string;
+  projectId: string;
+  members?: number;
+  memberCount?: number;
+  description?: string;
+};
+
+type Member = {
+  id: string;
+  userName?: string;
+  displayName?: string;
+  name?: string;
+  email: string;
+  groups?: string[];
+};
+
 const affiliateFilters = ["all", "hds", "pap", "tec"] as const;
 
 export default function GroupDirectory() {
@@ -31,9 +50,17 @@ export default function GroupDirectory() {
     isError,
     error,
     refetch,
-  } = useQuery({
+  } = useQuery<Group[]>({
     queryKey: ["groups"],
     queryFn: fetchGroups,
+  });
+  const {
+    data: users = [],
+    isLoading: isUsersLoading,
+    isError: isUsersError,
+  } = useQuery({
+    queryKey: ["users"],
+    queryFn: fetchUsers,
   });
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const canManage = canManageGroups(getUserRole());
@@ -58,11 +85,15 @@ export default function GroupDirectory() {
         name: group.name,
         affiliate: group.affiliate.toUpperCase(),
         projectId: group.projectId,
-        members: group.members,
+        members: group.members ?? group.memberCount ?? 0,
       }));
   }, [affiliate, query, groups]);
 
   const selected = groups.find((group) => group.id === selectedId) ?? groups[0];
+  const membersForSelected = useMemo(() => {
+    if (!selected) return [];
+    return users.filter((user) => (user.groups ?? []).includes(selected.name));
+  }, [selected, users]);
 
   if (isLoading) {
     return (
@@ -171,6 +202,26 @@ export default function GroupDirectory() {
                   <p className="mt-2 text-sm text-ink-200">
                     {t("groups.membersHint")} · {selected.members}
                   </p>
+                  {isUsersLoading ? (
+                    <p className="mt-3 text-sm text-ink-200">{t("common.loading")}</p>
+                  ) : isUsersError ? (
+                    <p className="mt-3 text-sm text-ink-200">{t("groups.membersUnavailable")}</p>
+                  ) : membersForSelected.length === 0 ? (
+                    <p className="mt-3 text-sm text-ink-200">{t("groups.membersEmpty")}</p>
+                  ) : (
+                    <div className="mt-3 space-y-2 text-sm">
+                      {membersForSelected.map((member) => {
+                        const label =
+                          member.displayName ?? member.userName ?? member.name ?? member.email ?? "";
+                        return (
+                          <div key={member.id} className="rounded-xl border border-ink-700/70 px-3 py-2">
+                            <p>{label}</p>
+                            <p className="text-xs text-ink-200">{member.email}</p>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
                   {canManage ? (
                     <button className="mt-3 rounded-xl border border-ink-700/70 px-3 py-2 text-xs text-ink-200">
                       {t("groups.addMember")}

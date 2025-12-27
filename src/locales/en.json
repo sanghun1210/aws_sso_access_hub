@@ -53,6 +53,8 @@
     "project": "Project",
     "members": "Members",
     "membersHint": "Members (read-only)",
+    "membersEmpty": "No members to show.",
+    "membersUnavailable": "Member details are unavailable.",
     "addMember": "Add Member (CoE)",
     "relations": "Relations",
     "relationsHint": "Project mappings are shown here."
