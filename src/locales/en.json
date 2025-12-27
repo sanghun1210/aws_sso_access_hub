@@ -35,10 +35,9 @@
   "users": {
     "eyebrow": "Search-first directory",
     "title": "User Directory",
-    "subtitle": "Quickly find user status and group membership.",
+    "subtitle": "Quickly find user info and group membership.",
     "searchPlaceholder": "Username, display name, email",
     "basic": "Basic",
-    "status": "Status",
     "email": "Email",
     "affiliate": "Affiliate",
     "groups": "Groups",

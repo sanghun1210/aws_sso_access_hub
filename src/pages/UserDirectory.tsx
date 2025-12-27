@@ -15,7 +15,6 @@ type UserRow = {
   userName: string;
   displayName: string;
   email: string;
-  status: string;
 };
 
 export default function UserDirectory() {
@@ -52,7 +51,6 @@ export default function UserDirectory() {
         userName: user.userName ?? user.name ?? "",
         displayName: user.displayName ?? user.name ?? user.userName ?? "",
         email: user.email,
-        status: user.status,
       }));
   }, [query, users]);
 
@@ -104,7 +102,6 @@ export default function UserDirectory() {
                   { key: "userName", label: t("columns.userName") },
                   { key: "displayName", label: t("columns.displayName") },
                   { key: "email", label: t("columns.email") },
-                  { key: "status", label: t("columns.status") },
                 ]}
                 rows={rows}
                 selectedId={selected?.id}
@@ -118,10 +115,6 @@ export default function UserDirectory() {
                   <div className="rounded-2xl border border-ink-700/60 bg-ink-900/60 p-4">
                     <p className="text-xs uppercase tracking-[0.3em] text-ink-200">{t("users.basic")}</p>
                     <div className="mt-3 grid grid-cols-2 gap-3 text-sm">
-                      <div>
-                        <p className="text-ink-200">{t("users.status")}</p>
-                        <p>{selected.status}</p>
-                      </div>
                       <div>
                         <p className="text-ink-200">{t("users.email")}</p>
                         <p>{selected.email}</p>

@@ -35,10 +35,9 @@
   "users": {
     "eyebrow": "검색 중심 디렉토리",
     "title": "사용자 디렉토리",
-    "subtitle": "사용자 상태와 소속 그룹을 빠르게 확인하세요.",
+    "subtitle": "사용자 정보와 소속 그룹을 빠르게 확인하세요.",
     "searchPlaceholder": "사용자명, 표시이름, 이메일",
     "basic": "기본 정보",
-    "status": "상태",
     "email": "이메일",
     "affiliate": "계열사",
     "groups": "소속 그룹",
