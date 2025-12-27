@@ -16,6 +16,16 @@ orgs_client = boto3.client("organizations")
 identitystore_client = boto3.client("identitystore")
 IDENTITY_STORE_ID = os.environ.get("IDENTITY_STORE_ID", "")
 
+AFFILIATE_MAP = {
+    "한솔제지": "pap",
+    "한솔PNS": "pns",
+    "한솔아이원스": "ion",
+    "한솔테크닉스": "tec",
+    "한솔홈데코": "hco",
+    "한솔홀딩스": "hds",
+    "한솔로지스틱스": "lgs",
+}
+
 
 def _cors_headers():
     origin = os.environ.get("CORS_ORIGIN", "*")
@@ -191,6 +201,28 @@ def _parse_date(value, fallback):
         return datetime.strptime(value, "%Y-%m-%d").date()
     except ValueError:
         return fallback
+
+
+def _normalize_org_name(value):
+    if not value:
+        return ""
+    name = value.strip()
+    for suffix in ["(주)", "(주 )"]:
+        name = name.replace(suffix, "")
+    if "(" in name:
+        name = name.split("(", 1)[0].strip()
+    return name
+
+
+def _derive_affiliate_code(display_name):
+    if not display_name:
+        return ""
+    for split_token in [" - ", "-"]:
+        if split_token in display_name:
+            display_name = display_name.split(split_token, 1)[0]
+            break
+    org_name = _normalize_org_name(display_name)
+    return AFFILIATE_MAP.get(org_name, "")
 
 
 def _count_audit_by_day(action=None, status=None, days=7):
@@ -406,6 +438,7 @@ def _list_identitystore_users(params, request_id):
             email = emails[0].get("Value", "") or ""
         display_name = user.get("DisplayName") or ""
         user_name = user.get("UserName") or display_name
+        affiliate_code = _derive_affiliate_code(display_name)
         items.append(
             {
                 "id": user.get("UserId", ""),
@@ -413,7 +446,7 @@ def _list_identitystore_users(params, request_id):
                 "displayName": display_name,
                 "email": email,
                 "status": "",
-                "affiliate": "",
+                "affiliate": affiliate_code,
                 "groups": [],
                 "projects": [],
             }
@@ -444,6 +477,7 @@ def _sync_catalog():
                 email = emails[0].get("Value", "") if emails else ""
                 display_name = user.get("DisplayName") or ""
                 user_name = user.get("UserName") or display_name
+                affiliate_code = _derive_affiliate_code(display_name)
                 user_id = user.get("UserId", "")
                 if not user_id:
                     continue
@@ -458,6 +492,7 @@ def _sync_catalog():
                         "displayName": display_name,
                         "email": email,
                         "status": user.get("Status", ""),
+                        "affiliateCode": affiliate_code,
                         "source": "identitystore",
                     }
                 )
