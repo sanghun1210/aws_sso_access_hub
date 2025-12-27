@@ -80,6 +80,12 @@
   - 그룹 타입: DZ 고정(향후 SHARED 등 확장 고려)
   - 프로젝트 메타에도 affiliateCode 저장(스코프 필터 기준)
 
+## 매핑 규칙(요약)
+- affiliateCode는 저장 시 소문자 정규화, UI/그룹명 표시는 대문자 사용.
+- projectId는 DataZone 내부 ID를 우선 키로 사용, projectKey는 별도 저장.
+- 권한/스코프 판정은 Catalog 메타 기준, 그룹명/description은 표시용으로만 사용.
+- 상세 규칙: docs/mapping-rules.md
+
 ## Catalog 스키마 초안(타입별)
 | 타입 | pk | sk | 주요 필드 |
 | --- | --- | --- | --- |
