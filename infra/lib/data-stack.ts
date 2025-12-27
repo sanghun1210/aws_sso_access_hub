@@ -10,6 +10,7 @@ export class DataStack extends Stack {
     super(scope, id, props);
 
     this.auditTable = new Table(this, "AuditTable", {
+      tableName: "datagov-dap-accesshub-audit-table",
       partitionKey: { name: "pk", type: AttributeType.STRING },
       sortKey: { name: "sk", type: AttributeType.STRING },
       billingMode: BillingMode.PAY_PER_REQUEST,
@@ -42,6 +43,7 @@ export class DataStack extends Stack {
     });
 
     this.catalogTable = new Table(this, "CatalogTable", {
+      tableName: "datagov-dap-accesshub-catalog-table",
       partitionKey: { name: "pk", type: AttributeType.STRING },
       sortKey: { name: "sk", type: AttributeType.STRING },
       billingMode: BillingMode.PAY_PER_REQUEST,

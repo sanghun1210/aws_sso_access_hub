@@ -16,7 +16,9 @@ export class ObservabilityStack extends Stack {
   constructor(scope: Construct, id: string, props: ObservabilityStackProps) {
     super(scope, id, props);
 
-    this.alarmTopic = new Topic(this, "AlarmTopic");
+    this.alarmTopic = new Topic(this, "AlarmTopic", {
+      topicName: "datagov-dap-accesshub-alarm-topic",
+    });
 
     const readerErrors = new Metric({
       namespace: "AWS/Lambda",
@@ -35,6 +37,7 @@ export class ObservabilityStack extends Stack {
     });
 
     const readerAlarm = new Alarm(this, "ReaderLambdaErrors", {
+      alarmName: "datagov-dap-accesshub-reader-errors-alarm",
       metric: readerErrors,
       threshold: 1,
       evaluationPeriods: 1,
@@ -42,6 +45,7 @@ export class ObservabilityStack extends Stack {
     });
 
     const adminAlarm = new Alarm(this, "AdminLambdaErrors", {
+      alarmName: "datagov-dap-accesshub-admin-errors-alarm",
       metric: adminErrors,
       threshold: 1,
       evaluationPeriods: 1,

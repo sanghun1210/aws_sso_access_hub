@@ -1,12 +1,9 @@
 import { CfnOutput, Stack, StackProps } from "aws-cdk-lib";
 import { RestApi } from "aws-cdk-lib/aws-apigateway";
-import { UserPool, UserPoolClient } from "aws-cdk-lib/aws-cognito";
 import { Construct } from "constructs";
 
 export type FrontendStackProps = StackProps & {
   api: RestApi;
-  userPool: UserPool;
-  userPoolClient: UserPoolClient;
 };
 
 export class FrontendStack extends Stack {
@@ -15,14 +12,6 @@ export class FrontendStack extends Stack {
 
     new CfnOutput(this, "ApiBaseUrl", {
       value: props.api.url,
-    });
-
-    new CfnOutput(this, "UserPoolId", {
-      value: props.userPool.userPoolId,
-    });
-
-    new CfnOutput(this, "UserPoolClientId", {
-      value: props.userPoolClient.userPoolClientId,
     });
   }
 }

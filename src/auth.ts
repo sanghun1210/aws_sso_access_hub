@@ -1,7 +1,9 @@
 const TOKEN_KEY = "dap-token";
+const ACCESS_TOKEN_KEY = "dap-access-token";
 const TOKEN_EXP_KEY = "dap-token-exp";
 const CODE_VERIFIER_KEY = "dap-code-verifier";
 const AUTH_STATE_KEY = "dap-auth-state";
+let tokenExchangePromise: Promise<boolean> | null = null;
 
 const getEnv = (key: string) => (import.meta.env[key] as string | undefined) ?? "";
 
@@ -87,6 +89,11 @@ export const logout = () => {
 };
 
 export const handleAuthCallback = async () => {
+  if (tokenExchangePromise) {
+    return tokenExchangePromise;
+  }
+
+  tokenExchangePromise = (async () => {
   const params = new URLSearchParams(window.location.search);
   const code = params.get("code");
   const state = params.get("state");
@@ -116,11 +123,28 @@ export const handleAuthCallback = async () => {
   });
 
   if (!response.ok) {
-    throw new Error("Failed to exchange token");
+    const errorText = await response.text();
+    let errorMessage = errorText || "Failed to exchange token";
+    try {
+      const parsed = JSON.parse(errorText) as { error?: string; error_description?: string };
+      errorMessage = parsed.error_description ?? parsed.error ?? errorMessage;
+    } catch {
+      // Keep raw text when response isn't JSON.
+    }
+    throw new Error(errorMessage);
   }
 
-  const payload = (await response.json()) as { access_token: string; expires_in?: number };
-  localStorage.setItem(TOKEN_KEY, payload.access_token);
+  const payload = (await response.json()) as {
+    access_token: string;
+    id_token?: string;
+    expires_in?: number;
+  };
+  if (payload.id_token) {
+    localStorage.setItem(TOKEN_KEY, payload.id_token);
+  } else {
+    localStorage.setItem(TOKEN_KEY, payload.access_token);
+  }
+  localStorage.setItem(ACCESS_TOKEN_KEY, payload.access_token);
   if (payload.expires_in) {
     localStorage.setItem(TOKEN_EXP_KEY, String(Date.now() + payload.expires_in * 1000));
   }
@@ -128,5 +152,12 @@ export const handleAuthCallback = async () => {
   sessionStorage.removeItem(CODE_VERIFIER_KEY);
   sessionStorage.removeItem(AUTH_STATE_KEY);
   window.history.replaceState({}, document.title, window.location.pathname);
-  return true;
+    return true;
+  })();
+
+  try {
+    return await tokenExchangePromise;
+  } finally {
+    tokenExchangePromise = null;
+  }
 };

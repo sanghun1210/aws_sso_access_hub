@@ -78,6 +78,7 @@ export class ComputeStack extends Stack {
     );
 
     const syncRule = new Rule(this, "CatalogSyncRule", {
+      ruleName: "datagov-dap-accesshub-catalog-sync-rule",
       schedule: Schedule.rate(Duration.minutes(30)),
     });
 

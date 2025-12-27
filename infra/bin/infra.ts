@@ -10,16 +10,24 @@ import { ObservabilityStack } from "../lib/observability-stack";
 const app = new App();
 const env = { account: process.env.CDK_DEFAULT_ACCOUNT, region: process.env.CDK_DEFAULT_REGION };
 
-const dataStack = new DataStack(app, "DataStack", { env });
-const authStack = new AuthStack(app, "AuthStack", { env });
+const dataStack = new DataStack(app, "DataStack", {
+  env,
+  stackName: "datagov-dap-accesshub-data",
+});
+const authStack = new AuthStack(app, "AuthStack", {
+  env,
+  stackName: "datagov-dap-accesshub-auth",
+});
 const computeStack = new ComputeStack(app, "ComputeStack", {
   env,
+  stackName: "datagov-dap-accesshub-compute",
   auditTable: dataStack.auditTable,
   catalogTable: dataStack.catalogTable,
 });
 
 const apiStack = new ApiStack(app, "ApiStack", {
   env,
+  stackName: "datagov-dap-accesshub-api",
   userPool: authStack.userPool,
   readerLambda: computeStack.readerLambda,
   adminLambda: computeStack.adminLambda,
@@ -27,13 +35,13 @@ const apiStack = new ApiStack(app, "ApiStack", {
 
 new ObservabilityStack(app, "ObservabilityStack", {
   env,
+  stackName: "datagov-dap-accesshub-observability",
   readerLambda: computeStack.readerLambda,
   adminLambda: computeStack.adminLambda,
 });
 
 new FrontendStack(app, "FrontendStack", {
   env,
+  stackName: "datagov-dap-accesshub-frontend",
   api: apiStack.api,
-  userPool: authStack.userPool,
-  userPoolClient: authStack.userPoolClient,
 });
