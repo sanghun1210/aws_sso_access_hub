@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { NavLink, Outlet } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { NavLink, Outlet, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
   LayoutDashboard,
@@ -12,7 +12,7 @@ import {
   Moon,
   Sun,
 } from "lucide-react";
-import { handleAuthCallback, isAuthenticated, logout, startLogin } from "../auth";
+import { getUserProfile, handleAuthCallback, isAuthenticated, logout, startLogin } from "../auth";
 
 const navItems = [
   { to: "/dashboard", labelKey: "nav.dashboard", icon: LayoutDashboard },
@@ -37,6 +37,10 @@ export default function AppShell() {
   const { t, i18n } = useTranslation();
   const [mode, setMode] = useState<ThemeMode>("system");
   const [authed, setAuthed] = useState(isAuthenticated());
+  const [profileOpen, setProfileOpen] = useState(false);
+  const [profile, setProfile] = useState(getUserProfile());
+  const profileRef = useRef<HTMLDivElement | null>(null);
+  const location = useLocation();
 
   useEffect(() => {
     const stored = localStorage.getItem(THEME_KEY) as ThemeMode | null;
@@ -71,13 +75,29 @@ export default function AppShell() {
 
   useEffect(() => {
     setAuthed(isAuthenticated());
-  }, []);
+    setProfile(getUserProfile());
+  }, [location.pathname]);
 
   useEffect(() => {
-    const onStorage = () => setAuthed(isAuthenticated());
+    const onStorage = () => {
+      setAuthed(isAuthenticated());
+      setProfile(getUserProfile());
+    };
     window.addEventListener("storage", onStorage);
     return () => window.removeEventListener("storage", onStorage);
   }, []);
+
+  useEffect(() => {
+    if (!profileOpen) return undefined;
+    const handleClick = (event: PointerEvent) => {
+      if (!profileRef.current) return;
+      if (!profileRef.current.contains(event.target as Node)) {
+        setProfileOpen(false);
+      }
+    };
+    window.addEventListener("pointerdown", handleClick);
+    return () => window.removeEventListener("pointerdown", handleClick);
+  }, [profileOpen]);
 
   const toggleTheme = () => {
     setMode((prev) => {
@@ -140,24 +160,6 @@ export default function AppShell() {
               <p className="font-display text-xl">{t("header.title")}</p>
             </div>
             <div className="flex items-center gap-4">
-              {authed ? (
-                <button
-                  onClick={() => {
-                    logout();
-                    setAuthed(false);
-                  }}
-                  className="rounded-full border border-ink-700/70 px-3 py-1 text-xs text-ink-200 hover:text-ink-100"
-                >
-                  {t("common.signOut")}
-                </button>
-              ) : (
-                <button
-                  onClick={() => startLogin()}
-                  className="rounded-full border border-ink-700/70 px-3 py-1 text-xs text-ink-200 hover:text-ink-100"
-                >
-                  {t("common.signIn")}
-                </button>
-              )}
               <button
                 onClick={toggleTheme}
                 className="rounded-full border border-ink-700/70 p-2 text-ink-200 hover:text-ink-100"
@@ -175,9 +177,67 @@ export default function AppShell() {
               <button className="rounded-full border border-ink-700/70 p-2 text-ink-200 hover:text-ink-100">
                 <Bell className="h-4 w-4" />
               </button>
-              <div className="rounded-full border border-ink-700/70 px-3 py-1 text-xs text-ink-200">
-                {t("header.role")}
-              </div>
+              {authed ? (
+                <div className="relative" ref={profileRef}>
+                  <button
+                    onClick={() => setProfileOpen((prev) => !prev)}
+                    className="flex items-center gap-2 rounded-full border border-ink-700/70 px-3 py-1 text-xs text-ink-200 hover:text-ink-100"
+                    aria-haspopup="menu"
+                    aria-expanded={profileOpen}
+                  >
+                    <span className="grid h-6 w-6 place-items-center rounded-full bg-mint-600 text-[10px] font-semibold text-ink-900">
+                      {(profile?.email ?? profile?.username ?? "U").slice(0, 1).toUpperCase()}
+                    </span>
+                    <span className="max-w-[160px] truncate text-left">
+                      {profile?.email || profile?.username || "사용자"}
+                    </span>
+                  </button>
+                  {profileOpen ? (
+                    <div className="absolute right-0 mt-3 w-72 rounded-2xl border border-ink-700/60 bg-ink-900/95 p-4 shadow-soft">
+                      <div className="text-sm font-semibold text-ink-100">
+                        {profile?.email || profile?.username || "사용자"}
+                      </div>
+                      <div className="mt-1 text-xs text-ink-300">
+                        {profile?.username ? `@${profile.username}` : "계정 정보 없음"}
+                      </div>
+                      <div className="mt-4">
+                        <p className="text-[11px] uppercase tracking-[0.18em] text-ink-400">Groups</p>
+                        <div className="mt-2 space-y-1">
+                          {profile?.groups?.length ? (
+                            profile.groups.slice(0, 4).map((group) => (
+                              <div
+                                key={group}
+                                className="rounded-lg border border-ink-700/50 bg-ink-800/60 px-2 py-1 text-xs text-ink-200"
+                              >
+                                {group}
+                              </div>
+                            ))
+                          ) : (
+                            <div className="text-xs text-ink-400">그룹 없음</div>
+                          )}
+                        </div>
+                      </div>
+                      <button
+                        onClick={() => {
+                          logout();
+                          setAuthed(false);
+                          setProfileOpen(false);
+                        }}
+                        className="mt-4 w-full rounded-xl border border-ink-700/70 px-3 py-2 text-xs text-ink-200 hover:text-ink-100"
+                      >
+                        {t("common.signOut")}
+                      </button>
+                    </div>
+                  ) : null}
+                </div>
+              ) : (
+                <button
+                  onClick={() => startLogin()}
+                  className="rounded-full border border-ink-700/70 px-3 py-1 text-xs text-ink-200 hover:text-ink-100"
+                >
+                  {t("common.signIn")}
+                </button>
+              )}
             </div>
           </header>
           <main className="flex-1 bg-[radial-gradient(circle_at_top,_rgba(47,213,160,0.08),_transparent_55%),radial-gradient(circle_at_bottom,_rgba(74,168,255,0.1),_transparent_50%)] px-8 py-6">

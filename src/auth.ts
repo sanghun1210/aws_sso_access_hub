@@ -55,6 +55,41 @@ export const isAuthenticated = () => {
 
 export const getAccessToken = () => localStorage.getItem(TOKEN_KEY);
 
+type IdTokenClaims = {
+  email?: string;
+  "cognito:username"?: string;
+  "cognito:groups"?: string[];
+  preferred_username?: string;
+};
+
+const decodeJwtPayload = (token: string): IdTokenClaims | null => {
+  const parts = token.split(".");
+  if (parts.length < 2) return null;
+  try {
+    const normalized = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+    const padded = normalized.padEnd(Math.ceil(normalized.length / 4) * 4, "=");
+    const payload = atob(padded);
+    return JSON.parse(payload) as IdTokenClaims;
+  } catch {
+    return null;
+  }
+};
+
+export const getIdTokenClaims = () => {
+  const token = localStorage.getItem(TOKEN_KEY);
+  if (!token) return null;
+  return decodeJwtPayload(token);
+};
+
+export const getUserProfile = () => {
+  const claims = getIdTokenClaims();
+  if (!claims) return null;
+  const email = claims.email ?? "";
+  const username = claims.preferred_username ?? claims["cognito:username"] ?? "";
+  const groups = Array.isArray(claims["cognito:groups"]) ? claims["cognito:groups"] : [];
+  return { email, username, groups };
+};
+
 export const startLogin = async () => {
   const { clientId, redirectUri } = getAuthConfig();
   const codeVerifier = generateRandomString();
