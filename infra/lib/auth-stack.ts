@@ -14,8 +14,11 @@ export class AuthStack extends Stack {
   public readonly userPoolClientPublic: UserPoolClient;
   public readonly userPoolDomain: UserPoolDomain;
 
-  constructor(scope: Construct, id: string, props?: StackProps) {
+  constructor(scope: Construct, id: string, props?: StackProps & { callbackUrls?: string[]; logoutUrls?: string[] }) {
     super(scope, id, props);
+
+    const callbackUrls = props?.callbackUrls?.length ? props.callbackUrls : ["http://localhost:5173/auth/callback"];
+    const logoutUrls = props?.logoutUrls?.length ? props.logoutUrls : ["http://localhost:5173/"];
 
     this.userPool = new UserPool(this, "UserPool", {
       userPoolName: "datagov-dap-accesshub-userpool",
@@ -27,8 +30,8 @@ export class AuthStack extends Stack {
       userPool: this.userPool,
       userPoolClientName: "datagov-dap-accesshub-userpool-client",
       oAuth: {
-        callbackUrls: ["http://localhost:5173/auth/callback"],
-        logoutUrls: ["http://localhost:5173/"],
+        callbackUrls,
+        logoutUrls,
         flows: {
           authorizationCodeGrant: true,
         },
@@ -41,8 +44,8 @@ export class AuthStack extends Stack {
       generateSecret: false,
       userPoolClientName: "datagov-dap-accesshub-userpool-client-public",
       oAuth: {
-        callbackUrls: ["http://localhost:5173/auth/callback"],
-        logoutUrls: ["http://localhost:5173/"],
+        callbackUrls,
+        logoutUrls,
         flows: {
           authorizationCodeGrant: true,
         },

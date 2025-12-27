@@ -104,6 +104,10 @@
     "redirecting": "대시보드로 이동 중"
   },
   "profile": {
+    "roleLabel": "역할",
+    "roleCtAdmin": "CT Admin",
+    "roleCoeAdmin": "CoE Admin",
+    "roleUser": "일반 사용자",
     "groupsTitle": "그룹",
     "groupsMissing": "그룹 정보 없음 (cognito:groups 미포함)",
     "groupsEmpty": "그룹 없음"

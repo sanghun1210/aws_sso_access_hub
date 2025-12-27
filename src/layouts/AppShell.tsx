@@ -52,6 +52,12 @@ export default function AppShell() {
   const location = useLocation();
   const groupsStatus = profile?.groupsStatus ?? "missing";
   const role = getRoleFromProfile(profile);
+  const roleLabel =
+    role === "ct-admin"
+      ? t("profile.roleCtAdmin")
+      : role === "coe-admin"
+        ? t("profile.roleCoeAdmin")
+        : t("profile.roleUser");
 
   useEffect(() => {
     const stored = localStorage.getItem(THEME_KEY) as ThemeMode | null;
@@ -210,6 +216,10 @@ export default function AppShell() {
                       </div>
                       <div className="mt-1 text-xs text-ink-300">
                         {profile?.username ? `@${profile.username}` : "계정 정보 없음"}
+                      </div>
+                      <div className="mt-3 flex items-center justify-between rounded-xl border border-ink-700/60 bg-ink-800/60 px-3 py-2 text-xs">
+                        <span className="text-ink-400">{t("profile.roleLabel")}</span>
+                        <span className="text-ink-100">{roleLabel}</span>
                       </div>
                       <div className="mt-4">
                         <p className="text-[11px] uppercase tracking-[0.18em] text-ink-400">

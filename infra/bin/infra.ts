@@ -10,6 +10,16 @@ import { ObservabilityStack } from "../lib/observability-stack";
 const app = new App();
 const env = { account: process.env.CDK_DEFAULT_ACCOUNT, region: process.env.CDK_DEFAULT_REGION };
 
+const parseContextUrls = (key: string) => {
+  const raw = app.node.tryGetContext(key);
+  if (!raw || typeof raw !== "string") return undefined;
+  const urls = raw
+    .split(",")
+    .map((item) => item.trim())
+    .filter(Boolean);
+  return urls.length ? urls : undefined;
+};
+
 const dataStack = new DataStack(app, "DataStack", {
   env,
   stackName: "datagov-dap-accesshub-data",
@@ -17,6 +27,8 @@ const dataStack = new DataStack(app, "DataStack", {
 const authStack = new AuthStack(app, "AuthStack", {
   env,
   stackName: "datagov-dap-accesshub-auth",
+  callbackUrls: parseContextUrls("cognitoCallbackUrls"),
+  logoutUrls: parseContextUrls("cognitoLogoutUrls"),
 });
 const computeStack = new ComputeStack(app, "ComputeStack", {
   env,

@@ -104,6 +104,10 @@
     "redirecting": "Redirecting to dashboard"
   },
   "profile": {
+    "roleLabel": "Role",
+    "roleCtAdmin": "CT Admin",
+    "roleCoeAdmin": "CoE Admin",
+    "roleUser": "User",
     "groupsTitle": "Groups",
     "groupsMissing": "Group claim missing",
     "groupsEmpty": "No groups"
