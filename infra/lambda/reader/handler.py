@@ -410,7 +410,7 @@ def _list_identitystore_users(params, request_id):
             email = emails[0].get("Value", "") or ""
         display_name = user.get("DisplayName") or ""
         user_name = user.get("UserName") or display_name
-        affiliate_code = _derive_affiliate_code(display_name)
+        affiliate_code = derive_affiliate_code(display_name)
         items.append(
             {
                 "id": user.get("UserId", ""),
@@ -450,25 +450,25 @@ def _sync_catalog():
                 email = emails[0].get("Value", "") if emails else ""
                 display_name = user.get("DisplayName") or ""
                 user_name = user.get("UserName") or display_name
-                affiliate_code = _derive_affiliate_code(display_name)
+                affiliate_code = derive_affiliate_code(display_name)
                 user_id = user.get("UserId", "")
                 if not user_id:
                     continue
-                batch.put_item(
-                    Item={
-                        "pk": f"user#{user_id}",
-                        "sk": "meta",
-                        "type": "user",
-                        "createdAt": now,
-                        "userId": user_id,
-                        "userName": user_name,
-                        "displayName": display_name,
-                        "email": email,
-                        "status": user.get("Status", ""),
-                        "affiliateCode": affiliate_code,
-                        "source": "identitystore",
-                    }
-                )
+                item = {
+                    "pk": f"user#{user_id}",
+                    "sk": "meta",
+                    "type": "user",
+                    "createdAt": now,
+                    "userId": user_id,
+                    "userName": user_name,
+                    "displayName": display_name,
+                    "email": email,
+                    "status": user.get("Status", ""),
+                    "source": "identitystore",
+                }
+                if affiliate_code:
+                    item["affiliateCode"] = affiliate_code
+                batch.put_item(Item=item)
                 user_count += 1
             next_token = response.get("NextToken")
             if not next_token:
@@ -486,26 +486,26 @@ def _sync_catalog():
                 if not group_id:
                     continue
                 group_name = group.get("DisplayName", "") or ""
-                group_meta = _parse_group_metadata(group_name)
+                group_meta = parse_group_metadata(group_name)
                 affiliate_code = group_meta.get("affiliateCode", "")
                 project_id = group_meta.get("projectId", "")
                 project_key = group_meta.get("projectKey", "")
                 group_type = group_meta.get("groupType", "SSO")
-                batch.put_item(
-                    Item={
-                        "pk": f"group#{group_id}",
-                        "sk": "meta",
-                        "type": "group",
-                        "createdAt": now,
-                        "groupId": group_id,
-                        "groupName": group_name,
-                        "groupType": group_type,
-                        "affiliateCode": affiliate_code,
-                        "projectId": project_id,
-                        "projectKey": project_key,
-                        "source": "identitystore",
-                    }
-                )
+                item = {
+                    "pk": f"group#{group_id}",
+                    "sk": "meta",
+                    "type": "group",
+                    "createdAt": now,
+                    "groupId": group_id,
+                    "groupName": group_name,
+                    "groupType": group_type,
+                    "projectId": project_id,
+                    "projectKey": project_key,
+                    "source": "identitystore",
+                }
+                if affiliate_code:
+                    item["affiliateCode"] = affiliate_code
+                batch.put_item(Item=item)
                 if project_id:
                     project_entry = derived_projects.setdefault(
                         project_id,
@@ -532,31 +532,34 @@ def _sync_catalog():
         project_key = entry.get("projectKey", "")
         affiliate_code = entry.get("affiliateCode", "")
         project_name = project_key or project_id
+        update_parts = [
+            "#type = if_not_exists(#type, :type)",
+            "createdAt = if_not_exists(createdAt, :createdAt)",
+            "projectId = if_not_exists(projectId, :projectId)",
+            "projectKey = if_not_exists(projectKey, :projectKey)",
+            "projectName = if_not_exists(projectName, :projectName)",
+            "#source = if_not_exists(#source, :source)",
+            "#groups = if_not_exists(#groups, :groups)",
+            "memberCount = if_not_exists(memberCount, :memberCount)",
+        ]
+        expr_values = {
+            ":type": "project",
+            ":createdAt": now,
+            ":projectId": project_id,
+            ":projectKey": project_key,
+            ":projectName": project_name,
+            ":source": "derived",
+            ":groups": groups,
+            ":memberCount": 0,
+        }
+        if affiliate_code:
+            update_parts.insert(5, "affiliateCode = if_not_exists(affiliateCode, :affiliateCode)")
+            expr_values[":affiliateCode"] = affiliate_code
         catalog_table.update_item(
             Key={"pk": f"project#{project_id}", "sk": "meta"},
-            UpdateExpression=(
-                "SET #type = if_not_exists(#type, :type), "
-                "createdAt = if_not_exists(createdAt, :createdAt), "
-                "projectId = if_not_exists(projectId, :projectId), "
-                "projectKey = if_not_exists(projectKey, :projectKey), "
-                "projectName = if_not_exists(projectName, :projectName), "
-                "affiliateCode = if_not_exists(affiliateCode, :affiliateCode), "
-                "#source = if_not_exists(#source, :source), "
-                "#groups = if_not_exists(#groups, :groups), "
-                "memberCount = if_not_exists(memberCount, :memberCount)"
-            ),
+            UpdateExpression="SET " + ", ".join(update_parts),
             ExpressionAttributeNames={"#type": "type", "#source": "source", "#groups": "groups"},
-            ExpressionAttributeValues={
-                ":type": "project",
-                ":createdAt": now,
-                ":projectId": project_id,
-                ":projectKey": project_key,
-                ":projectName": project_name,
-                ":affiliateCode": affiliate_code,
-                ":source": "derived",
-                ":groups": groups,
-                ":memberCount": 0,
-            },
+            ExpressionAttributeValues=expr_values,
         )
         project_count += 1
 

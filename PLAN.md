@@ -45,14 +45,13 @@
 - DCoE 스코프 필터 규칙(계열사 키/메타) 확정.
 
 ## 진행 현황(요약)
-- 완료: 권한 모델/권한 매트릭스 정리, 사이트맵 확정, 프론트 프로토타입(다국어 포함), API 스텁/환경 전환 레이어, CDK 스캐폴딩(스택 분리), Data/Auth/Compute/Api/Observability/Frontend 배포 완료, 그룹/프로젝트 매핑 규칙 문서화, Catalog 동기화 시 그룹 파싱/프로젝트 파생 생성 보강, Catalog 스냅샷/검증 체크리스트 문서화, 로딩/에러 UX 보강, reader Lambda Catalog/Audit 조회 + IdentityStore 폴백 적용.
+- 완료: 권한 모델/권한 매트릭스 정리, 사이트맵 확정, 프론트 프로토타입(다국어 포함), API 스텁/환경 전환 레이어, CDK 스캐폴딩(스택 분리), Data/Auth/Compute/Api/Observability/Frontend 배포 완료, 그룹/프로젝트 매핑 규칙 문서화, Catalog 동기화 시 그룹 파싱/프로젝트 파생 생성 보강, Catalog 스냅샷/검증 체크리스트 문서화, 로딩/에러 UX 보강, reader Lambda Catalog/Audit 조회 + IdentityStore 폴백 적용, Catalog 캐시 적재 실데이터 검증 완료(동기화/샘플 조회), /viewer 기본/필터/드릴다운 검증 완료.
 - 진행 중: admin Lambda 구현, Catalog 캐시 적재/동기화(실데이터 검증), Audit 집계 보강, Cognito Hosted UI 설정 보완.
 - 보류: Cognito UserPoolClient 교체(generateSecret=false) 이슈로 토큰 교환(코드→토큰) 적용 보류.
 - 보류: Membership Center, Admin Center 세부 기능, bulk/매핑 기능.
 
 ## 다음 단계(추천)
-1) Catalog 캐시 적재 파이프라인 실데이터 검증(스케줄 동기화 기준) 및 파싱 결과 확인.
-2) admin Lambda 구현 + Audit 기록(성공/실패) 표준화.
-3) /viewer/users|groups|projects 실데이터 기반 검색/필터 튜닝.
-4) UserPoolClient 교체 전략 결정(FrontendStack 의존성 해제 후 재배포 등).
-5) /admin/* 권한/에러 처리 UI 확장.
+1) admin Lambda 구현 + Audit 기록(성공/실패) 표준화.
+2) /viewer/users|groups|projects 실데이터 기반 검색/필터 튜닝.
+3) UserPoolClient 교체 전략 결정(FrontendStack 의존성 해제 후 재배포 등).
+4) /admin/* 권한/에러 처리 UI 확장.

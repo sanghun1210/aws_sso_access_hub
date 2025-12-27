@@ -85,6 +85,9 @@
 - projectId는 DataZone 내부 ID를 우선 키로 사용, projectKey는 별도 저장.
 - 권한/스코프 판정은 Catalog 메타 기준, 그룹명/description은 표시용으로만 사용.
 - 상세 규칙: docs/mapping-rules.md
+- 그룹 타입 분류: DZ/QS/CONTROL/AWS로 구분하며 비표준 그룹은 affiliateCode만 보존.
+- Catalog 예시 스냅샷: docs/catalog-snapshot.md
+- /viewer 검증 체크리스트: docs/viewer-validation-checklist.md
 
 ## Catalog 스키마 초안(타입별)
 | 타입 | pk | sk | 주요 필드 |
@@ -221,6 +224,7 @@
 - 프로덕션에서는 feature flag로 쓰기 기능을 게이트.
 - 초기 Project Access Group 생성은 DZ(데이터 포털 전용)만 허용.
 - 그룹 메타(계열사/타입/프로젝트)는 Catalog 기준으로 관리.
+- Catalog 적재 시 affiliateCode가 비어 있으면 속성을 저장하지 않음(affiliate-index 제약 회피).
 - 모든 대화와 커밋은 한글로 진행.
 - Cognito SPA 로그인은 PKCE + public client(generateSecret=false) 사용.
 - 프론트는 id_token을 기본 토큰으로 사용(API Gateway Cognito Authorizer 대응).
@@ -258,3 +262,6 @@
   - sso:CreateAccountAssignment/DeleteAccountAssignment (현재 범위 제외)
   - dynamodb:PutItem/UpdateItem (Audit/Catalog)
   - logs:CreateLogGroup/Stream/PutLogEvents
+
+## 검증 현황
+- Catalog 캐시 적재 및 /viewer 기본 조회/필터/드릴다운 검증 완료(2025-12-27).
