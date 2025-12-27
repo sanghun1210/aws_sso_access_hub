@@ -36,9 +36,10 @@
     "eyebrow": "검색 중심 디렉토리",
     "title": "사용자 디렉토리",
     "subtitle": "사용자 상태와 소속 그룹을 빠르게 확인하세요.",
-    "searchPlaceholder": "이름, 이메일, 계열사",
+    "searchPlaceholder": "사용자명, 표시이름, 이메일",
     "basic": "기본 정보",
     "status": "상태",
+    "email": "이메일",
     "affiliate": "계열사",
     "groups": "소속 그룹",
     "projects": "참여 프로젝트"
@@ -77,7 +78,8 @@
     "empty": "검색 결과가 없습니다."
   },
   "columns": {
-    "name": "이름",
+    "userName": "사용자명",
+    "displayName": "표시 이름",
     "email": "이메일",
     "status": "상태",
     "affiliate": "계열사",

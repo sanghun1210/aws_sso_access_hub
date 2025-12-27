@@ -36,9 +36,10 @@
     "eyebrow": "Search-first directory",
     "title": "User Directory",
     "subtitle": "Quickly find user status and group membership.",
-    "searchPlaceholder": "Name, email, affiliate",
+    "searchPlaceholder": "Username, display name, email",
     "basic": "Basic",
     "status": "Status",
+    "email": "Email",
     "affiliate": "Affiliate",
     "groups": "Groups",
     "projects": "Projects"
@@ -77,7 +78,8 @@
     "empty": "No results found."
   },
   "columns": {
-    "name": "Name",
+    "userName": "Username",
+    "displayName": "Display name",
     "email": "Email",
     "status": "Status",
     "affiliate": "Affiliate",

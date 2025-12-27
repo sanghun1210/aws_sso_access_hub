@@ -12,7 +12,9 @@ type DashboardResponse = {
 
 type UserResponse = {
   id: string;
-  name: string;
+  userName?: string;
+  displayName?: string;
+  name?: string;
   email: string;
   status: string;
   affiliate: string;

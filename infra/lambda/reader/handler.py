@@ -145,9 +145,12 @@ def _list_catalog(type_value, params, mapper):
 
 
 def _map_user(item):
+    user_name = item.get("userName") or item.get("username") or item.get("name", "")
+    display_name = item.get("displayName") or item.get("name", "")
     return {
         "id": item.get("userId") or item.get("id", ""),
-        "name": item.get("userName") or item.get("name", ""),
+        "userName": user_name,
+        "displayName": display_name,
         "email": item.get("email") or item.get("userEmail", ""),
         "status": item.get("status", ""),
         "affiliate": item.get("affiliateCode") or item.get("affiliate", ""),
@@ -401,11 +404,13 @@ def _list_identitystore_users(params, request_id):
         email = ""
         if emails:
             email = emails[0].get("Value", "") or ""
-        display_name = user.get("DisplayName") or user.get("UserName") or ""
+        display_name = user.get("DisplayName") or ""
+        user_name = user.get("UserName") or display_name
         items.append(
             {
                 "id": user.get("UserId", ""),
-                "name": display_name,
+                "userName": user_name,
+                "displayName": display_name,
                 "email": email,
                 "status": "",
                 "affiliate": "",
@@ -417,7 +422,92 @@ def _list_identitystore_users(params, request_id):
     return _response(payload)
 
 
+def _sync_catalog():
+    if not catalog_table:
+        return _response({"message": "catalog table not configured"}, status_code=500)
+    if not IDENTITY_STORE_ID:
+        return _response({"message": "identity store not configured"}, status_code=500)
+
+    now = datetime.utcnow().isoformat(timespec="seconds") + "Z"
+    user_count = 0
+    group_count = 0
+    next_token = None
+
+    with catalog_table.batch_writer() as batch:
+        while True:
+            kwargs = {"IdentityStoreId": IDENTITY_STORE_ID, "MaxResults": 50}
+            if next_token:
+                kwargs["NextToken"] = next_token
+            response = identitystore_client.list_users(**kwargs)
+            for user in response.get("Users", []):
+                emails = user.get("Emails") or []
+                email = emails[0].get("Value", "") if emails else ""
+                display_name = user.get("DisplayName") or ""
+                user_name = user.get("UserName") or display_name
+                user_id = user.get("UserId", "")
+                if not user_id:
+                    continue
+                batch.put_item(
+                    Item={
+                        "pk": f"user#{user_id}",
+                        "sk": "meta",
+                        "type": "user",
+                        "createdAt": now,
+                        "userId": user_id,
+                        "userName": user_name,
+                        "displayName": display_name,
+                        "email": email,
+                        "status": user.get("Status", ""),
+                        "source": "identitystore",
+                    }
+                )
+                user_count += 1
+            next_token = response.get("NextToken")
+            if not next_token:
+                break
+
+    next_token = None
+    with catalog_table.batch_writer() as batch:
+        while True:
+            kwargs = {"IdentityStoreId": IDENTITY_STORE_ID, "MaxResults": 50}
+            if next_token:
+                kwargs["NextToken"] = next_token
+            response = identitystore_client.list_groups(**kwargs)
+            for group in response.get("Groups", []):
+                group_id = group.get("GroupId", "")
+                if not group_id:
+                    continue
+                batch.put_item(
+                    Item={
+                        "pk": f"group#{group_id}",
+                        "sk": "meta",
+                        "type": "group",
+                        "createdAt": now,
+                        "groupId": group_id,
+                        "groupName": group.get("DisplayName", ""),
+                        "groupType": "SSO",
+                        "source": "identitystore",
+                    }
+                )
+                group_count += 1
+            next_token = response.get("NextToken")
+            if not next_token:
+                break
+
+    return _response(
+        {
+            "requestId": "",
+            "timestamp": now,
+            "syncedUsers": user_count,
+            "syncedGroups": group_count,
+        }
+    )
+
+
 def handler(event, context):
+    if event.get("source") == "aws.events":
+        return _sync_catalog()
+
     path = event.get("path", "")
     method = event.get("httpMethod", "GET")
     params = event.get("queryStringParameters") or {}

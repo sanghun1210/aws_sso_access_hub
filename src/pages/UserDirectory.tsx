@@ -12,10 +12,10 @@ import LoadingState from "../components/LoadingState";
 
 type UserRow = {
   id: string;
-  name: string;
+  userName: string;
+  displayName: string;
   email: string;
   status: string;
-  affiliate: string;
 };
 
 export default function UserDirectory() {
@@ -43,16 +43,16 @@ export default function UserDirectory() {
   const rows: UserRow[] = useMemo(() => {
     return users
       .filter((user) =>
-        [user.name, user.email, user.affiliate].some((value) =>
+        [user.userName ?? user.name ?? "", user.displayName ?? user.name ?? "", user.email].some((value) =>
           value.toLowerCase().includes(query.toLowerCase())
         )
       )
       .map((user) => ({
         id: user.id,
-        name: user.name,
+        userName: user.userName ?? user.name ?? "",
+        displayName: user.displayName ?? user.name ?? user.userName ?? "",
         email: user.email,
         status: user.status,
-        affiliate: user.affiliate.toUpperCase(),
       }));
   }, [query, users]);
 
@@ -101,10 +101,10 @@ export default function UserDirectory() {
             <div>
               <DataTable
                 columns={[
-                  { key: "name", label: t("columns.name") },
+                  { key: "userName", label: t("columns.userName") },
+                  { key: "displayName", label: t("columns.displayName") },
                   { key: "email", label: t("columns.email") },
                   { key: "status", label: t("columns.status") },
-                  { key: "affiliate", label: t("columns.affiliate") },
                 ]}
                 rows={rows}
                 selectedId={selected?.id}
@@ -113,7 +113,7 @@ export default function UserDirectory() {
               />
             </div>
             {selected ? (
-              <DetailPanel title={selected.name} subtitle={selected.email}>
+              <DetailPanel title={selected.displayName} subtitle={selected.userName}>
                 <div className="grid gap-4">
                   <div className="rounded-2xl border border-ink-700/60 bg-ink-900/60 p-4">
                     <p className="text-xs uppercase tracking-[0.3em] text-ink-200">{t("users.basic")}</p>
@@ -123,8 +123,8 @@ export default function UserDirectory() {
                         <p>{selected.status}</p>
                       </div>
                       <div>
-                        <p className="text-ink-200">{t("users.affiliate")}</p>
-                        <p>{selected.affiliate.toUpperCase()}</p>
+                        <p className="text-ink-200">{t("users.email")}</p>
+                        <p>{selected.email}</p>
                       </div>
                     </div>
                   </div>
