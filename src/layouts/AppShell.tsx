@@ -131,18 +131,19 @@ export default function AppShell() {
   return (
     <div className="min-h-screen bg-ink-900 text-ink-100">
       <div className="relative flex">
-        <aside className="w-72 border-r border-ink-700/60 bg-gradient-to-b from-ink-900 via-ink-900 to-ink-800/90">
+        <aside className="w-72 border-r border-ink-700/60 bg-gradient-to-b from-ink-900 via-ink-900 to-ink-800/95">
           <div className="px-6 py-6">
             <div className="flex items-center gap-3">
               <div className="grid h-11 w-11 place-items-center rounded-2xl bg-mint-600 text-ink-900 font-display text-lg">DH</div>
               <div>
                 <p className="font-display text-lg">DAP Access Hub</p>
-                <p className="text-xs text-ink-200">SSO Console · MVP</p>
+                <p className="text-xs text-ink-100/80">SSO Console · MVP</p>
               </div>
             </div>
           </div>
           <nav className="px-4">
-            <p className="px-3 text-xs uppercase tracking-[0.2em] text-ink-200">{t("common.navigate")}</p>
+            <p className="px-3 text-xs uppercase tracking-[0.2em] text-ink-100">{t("common.navigate")}</p>
+            <div className="mt-3 h-px bg-ink-700/70" />
             <div className="mt-4 space-y-1">
               {navItems.filter((item) => canAccess(role, item.access)).map((item) => {
                 const Icon = item.icon;
@@ -152,10 +153,10 @@ export default function AppShell() {
                     to={item.to}
                     className={({ isActive }) =>
                       [
-                        "group flex items-center justify-between rounded-xl px-3 py-2.5 text-sm transition",
+                        "group flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-semibold transition",
                         isActive
-                          ? "bg-ink-700/70 text-ink-100 shadow-soft"
-                          : "text-ink-200 hover:bg-ink-800/80 hover:text-ink-100",
+                          ? "bg-ink-600/80 text-ink-100 shadow-soft"
+                          : "text-ink-100 hover:bg-ink-800/90 hover:text-ink-100",
                       ].join(" ")
                     }
                   >
@@ -173,32 +174,32 @@ export default function AppShell() {
         <div className="flex min-h-screen flex-1 flex-col">
           <header className="sticky top-0 z-10 flex items-center justify-between border-b border-ink-700/60 bg-ink-900/90 px-8 py-4 backdrop-blur">
             <div>
-              <p className="text-sm text-ink-200">{t("header.subtitle")}</p>
+              <p className="text-sm text-ink-100/80">{t("header.subtitle")}</p>
               <p className="font-display text-xl">{t("header.title")}</p>
             </div>
             <div className="flex items-center gap-4">
               <button
                 onClick={toggleTheme}
-                className="rounded-full border border-ink-700/70 p-2 text-ink-200 hover:text-ink-100"
+                className="rounded-full border border-ink-700/70 p-2 text-ink-100/80 hover:text-ink-100"
                 aria-label={t("common.toggleTheme")}
               >
                 {resolveTheme(mode) === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
               </button>
               <button
                 onClick={toggleLocale}
-                className="rounded-full border border-ink-700/70 px-3 py-1 text-xs text-ink-200 hover:text-ink-100"
+                className="rounded-full border border-ink-700/70 px-3 py-1 text-xs text-ink-100/80 hover:text-ink-100"
                 aria-label={t("common.toggleLanguage")}
               >
                 {i18n.language === "ko" ? "KO" : "EN"}
               </button>
-              <button className="rounded-full border border-ink-700/70 p-2 text-ink-200 hover:text-ink-100">
+              <button className="rounded-full border border-ink-700/70 p-2 text-ink-100/80 hover:text-ink-100">
                 <Bell className="h-4 w-4" />
               </button>
               {authed ? (
                 <div className="relative" ref={profileRef}>
                   <button
                     onClick={() => setProfileOpen((prev) => !prev)}
-                    className="flex items-center gap-2 rounded-full border border-ink-700/70 px-3 py-1 text-xs text-ink-200 hover:text-ink-100"
+                    className="flex items-center gap-2 rounded-full border border-ink-700/70 px-3 py-1 text-xs text-ink-100/80 hover:text-ink-100"
                     aria-haspopup="menu"
                     aria-expanded={profileOpen}
                   >
@@ -230,7 +231,7 @@ export default function AppShell() {
                             profile.groups.slice(0, 4).map((group) => (
                               <div
                                 key={group}
-                                className="rounded-lg border border-ink-700/50 bg-ink-800/60 px-2 py-1 text-xs text-ink-200"
+                                className="rounded-lg border border-ink-700/50 bg-ink-800/60 px-2 py-1 text-xs text-ink-100/80"
                               >
                                 {group}
                               </div>
@@ -248,7 +249,7 @@ export default function AppShell() {
                           setAuthed(false);
                           setProfileOpen(false);
                         }}
-                        className="mt-4 w-full rounded-xl border border-ink-700/70 px-3 py-2 text-xs text-ink-200 hover:text-ink-100"
+                        className="mt-4 w-full rounded-xl border border-ink-700/70 px-3 py-2 text-xs text-ink-100/80 hover:text-ink-100"
                       >
                         {t("common.signOut")}
                       </button>
@@ -258,7 +259,7 @@ export default function AppShell() {
               ) : (
                 <button
                   onClick={() => startLogin()}
-                  className="rounded-full border border-ink-700/70 px-3 py-1 text-xs text-ink-200 hover:text-ink-100"
+                  className="rounded-full border border-ink-700/70 px-3 py-1 text-xs text-ink-100/80 hover:text-ink-100"
                 >
                   {t("common.signIn")}
                 </button>

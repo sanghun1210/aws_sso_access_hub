@@ -96,7 +96,7 @@
     "resource": "Resource"
   },
   "common": {
-    "navigate": "Navigate",
+    "navigate": "Menu",
     "toggleTheme": "Toggle theme",
     "toggleLanguage": "Toggle language",
     "signIn": "Sign in",

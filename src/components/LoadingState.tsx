@@ -16,7 +16,7 @@ export default function LoadingState({
   return (
     <div className="rounded-3xl border border-ink-700/60 bg-ink-800/70 p-6 shadow-soft">
       <p className="font-display text-xl">{title}</p>
-      {description ? <p className="mt-2 text-sm text-ink-200">{description}</p> : null}
+      {description ? <p className="mt-2 text-sm text-ink-100/80">{description}</p> : null}
       {variant === "dashboard" ? (
         <div className="mt-6 space-y-6">
           <div className="grid gap-4 lg:grid-cols-3">

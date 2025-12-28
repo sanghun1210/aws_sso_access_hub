@@ -100,12 +100,12 @@ export default function GroupDirectory() {
       <div className="space-y-6">
         <section className="flex items-start justify-between">
           <div>
-            <p className="text-sm text-ink-200">{t("groups.eyebrow")}</p>
+            <p className="text-sm text-ink-100/80">{t("groups.eyebrow")}</p>
             <h1 className="font-display text-3xl">{t("groups.title")}</h1>
-            <p className="mt-2 text-sm text-ink-200">{t("groups.subtitle")}</p>
+            <p className="mt-2 text-sm text-ink-100/80">{t("groups.subtitle")}</p>
           </div>
           {canManage ? (
-            <button className="rounded-2xl bg-mint-500 px-4 py-2 text-sm font-semibold text-ink-900 shadow-soft">
+            <button className="rounded-2xl bg-mint-600 px-4 py-2 text-sm font-semibold text-ink-900 shadow-soft hover:bg-mint-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mint-500/60">
               {t("groups.create")}
             </button>
           ) : null}
@@ -119,12 +119,12 @@ export default function GroupDirectory() {
     <div className="space-y-6">
       <section className="flex items-start justify-between">
         <div>
-          <p className="text-sm text-ink-200">{t("groups.eyebrow")}</p>
+          <p className="text-sm text-ink-100/80">{t("groups.eyebrow")}</p>
           <h1 className="font-display text-3xl">{t("groups.title")}</h1>
-          <p className="mt-2 text-sm text-ink-200">{t("groups.subtitle")}</p>
+          <p className="mt-2 text-sm text-ink-100/80">{t("groups.subtitle")}</p>
         </div>
         {canManage ? (
-          <button className="rounded-2xl bg-mint-500 px-4 py-2 text-sm font-semibold text-ink-900 shadow-soft">
+          <button className="rounded-2xl bg-mint-600 px-4 py-2 text-sm font-semibold text-ink-900 shadow-soft hover:bg-mint-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mint-500/60">
             {t("groups.create")}
           </button>
         ) : null}
@@ -155,8 +155,8 @@ export default function GroupDirectory() {
                     className={[
                       "rounded-full border px-3 py-1 text-xs uppercase",
                       affiliate === item
-                        ? "border-mint-500 bg-mint-500 text-ink-900"
-                        : "border-ink-700/70 text-ink-200",
+                        ? "border-mint-500 bg-mint-600 text-ink-900"
+                        : "border-ink-700/70 text-ink-100/80",
                     ].join(" ")}
                   >
                     {item}
@@ -184,30 +184,30 @@ export default function GroupDirectory() {
             {selected ? (
               <DetailPanel title={selected.name} subtitle={selected.description}>
                 <div className="rounded-2xl border border-ink-700/60 bg-ink-900/60 p-4">
-                  <p className="text-xs uppercase tracking-[0.3em] text-ink-200">{t("groups.info")}</p>
+                  <p className="text-xs uppercase tracking-[0.3em] text-ink-100/80">{t("groups.info")}</p>
                   <div className="mt-3 grid grid-cols-2 gap-3 text-sm">
                     <div>
-                      <p className="text-ink-200">{t("columns.affiliate")}</p>
+                      <p className="text-ink-100/80">{t("columns.affiliate")}</p>
                       <p>{selected.affiliate.toUpperCase()}</p>
                     </div>
                     <div>
-                      <p className="text-ink-200">{t("groups.project")}</p>
+                      <p className="text-ink-100/80">{t("groups.project")}</p>
                       <p>{selected.projectId}</p>
                     </div>
                   </div>
                 </div>
 
                 <div className="rounded-2xl border border-ink-700/60 bg-ink-900/60 p-4">
-                  <p className="text-xs uppercase tracking-[0.3em] text-ink-200">{t("groups.members")}</p>
-                  <p className="mt-2 text-sm text-ink-200">
+                  <p className="text-xs uppercase tracking-[0.3em] text-ink-100/80">{t("groups.members")}</p>
+                  <p className="mt-2 text-sm text-ink-100/80">
                     {t("groups.membersHint")} · {selected.members}
                   </p>
                   {isUsersLoading ? (
-                    <p className="mt-3 text-sm text-ink-200">{t("common.loading")}</p>
+                    <p className="mt-3 text-sm text-ink-100/80">{t("common.loading")}</p>
                   ) : isUsersError ? (
-                    <p className="mt-3 text-sm text-ink-200">{t("groups.membersUnavailable")}</p>
+                    <p className="mt-3 text-sm text-ink-100/80">{t("groups.membersUnavailable")}</p>
                   ) : membersForSelected.length === 0 ? (
-                    <p className="mt-3 text-sm text-ink-200">{t("groups.membersEmpty")}</p>
+                    <p className="mt-3 text-sm text-ink-100/80">{t("groups.membersEmpty")}</p>
                   ) : (
                     <div className="mt-3 space-y-2 text-sm">
                       {membersForSelected.map((member) => {
@@ -216,22 +216,22 @@ export default function GroupDirectory() {
                         return (
                           <div key={member.id} className="rounded-xl border border-ink-700/70 px-3 py-2">
                             <p>{label}</p>
-                            <p className="text-xs text-ink-200">{member.email}</p>
+                            <p className="text-xs text-ink-100/80">{member.email}</p>
                           </div>
                         );
                       })}
                     </div>
                   )}
                   {canManage ? (
-                    <button className="mt-3 rounded-xl border border-ink-700/70 px-3 py-2 text-xs text-ink-200">
+                    <button className="mt-3 rounded-xl border border-ink-700/70 px-3 py-2 text-xs text-ink-100/80">
                       {t("groups.addMember")}
                     </button>
                   ) : null}
                 </div>
 
                 <div className="rounded-2xl border border-ink-700/60 bg-ink-900/60 p-4">
-                  <p className="text-xs uppercase tracking-[0.3em] text-ink-200">{t("groups.relations")}</p>
-                  <p className="mt-2 text-sm text-ink-200">{t("groups.relationsHint")}</p>
+                  <p className="text-xs uppercase tracking-[0.3em] text-ink-100/80">{t("groups.relations")}</p>
+                  <p className="mt-2 text-sm text-ink-100/80">{t("groups.relationsHint")}</p>
                 </div>
               </DetailPanel>
             ) : null}

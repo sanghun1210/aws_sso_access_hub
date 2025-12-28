@@ -46,9 +46,9 @@ export default function AuditLog() {
       <div className="space-y-6">
         <section className="flex items-start justify-between">
           <div>
-            <p className="text-sm text-ink-200">{t("audit.eyebrow")}</p>
+            <p className="text-sm text-ink-100/80">{t("audit.eyebrow")}</p>
             <h1 className="font-display text-3xl">{t("audit.title")}</h1>
-            <p className="mt-2 text-sm text-ink-200">{t("audit.subtitle")}</p>
+            <p className="mt-2 text-sm text-ink-100/80">{t("audit.subtitle")}</p>
           </div>
         </section>
         <LoadingState title={t("common.loading")} description={t("common.loadingHint")} variant="table" />
@@ -60,9 +60,9 @@ export default function AuditLog() {
     <div className="space-y-6">
       <section className="flex items-start justify-between">
         <div>
-          <p className="text-sm text-ink-200">{t("audit.eyebrow")}</p>
+          <p className="text-sm text-ink-100/80">{t("audit.eyebrow")}</p>
           <h1 className="font-display text-3xl">{t("audit.title")}</h1>
-          <p className="mt-2 text-sm text-ink-200">{t("audit.subtitle")}</p>
+          <p className="mt-2 text-sm text-ink-100/80">{t("audit.subtitle")}</p>
         </div>
       </section>
 

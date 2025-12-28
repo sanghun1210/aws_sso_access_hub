@@ -11,7 +11,7 @@ export default function StatCard({ label, value, trend, icon }: StatCardProps) {
   return (
     <div className="rounded-3xl border border-ink-700/60 bg-ink-800/70 p-5 shadow-soft">
       <div className="flex items-center justify-between">
-        <p className="text-xs uppercase tracking-[0.3em] text-ink-200">{label}</p>
+        <p className="text-xs uppercase tracking-[0.3em] text-ink-100/80">{label}</p>
         {icon}
       </div>
       <div className="mt-4">

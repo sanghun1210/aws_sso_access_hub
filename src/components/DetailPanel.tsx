@@ -13,7 +13,7 @@ export default function DetailPanel({ title, subtitle, actions, children }: Deta
       <div className="flex items-start justify-between">
         <div>
           <p className="font-display text-xl">{title}</p>
-          {subtitle && <p className="text-sm text-ink-200">{subtitle}</p>}
+          {subtitle && <p className="text-sm text-ink-100/80">{subtitle}</p>}
         </div>
         {actions}
       </div>

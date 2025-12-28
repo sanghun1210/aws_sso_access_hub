@@ -4,8 +4,8 @@ module.exports = {
   theme: {
     extend: {
       fontFamily: {
-        display: ["Space Grotesk", "ui-sans-serif", "system-ui"],
-        body: ["IBM Plex Sans", "ui-sans-serif", "system-ui"],
+        display: ["Pretendard", "IBM Plex Sans", "ui-sans-serif", "system-ui"],
+        body: ["Pretendard", "IBM Plex Sans", "ui-sans-serif", "system-ui"],
       },
       colors: {
         ink: {

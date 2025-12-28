@@ -1,4 +1,5 @@
-@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap");
+@import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/pretendard.css");
 
 @tailwind base;
 @tailwind components;
@@ -40,6 +41,23 @@
 
 body {
   @apply bg-ink-900 text-ink-100 font-body;
+  font-weight: 500;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-weight: 600;
+}
+
+@layer utilities {
+  .text-ink-100\/80 {
+    font-weight: 500;
+  }
+  .text-ink-100\/60 {
+    font-weight: 400;
+  }
 }
 
 * {

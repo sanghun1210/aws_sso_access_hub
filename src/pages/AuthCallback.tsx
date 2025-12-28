@@ -16,7 +16,7 @@ export default function AuthCallback() {
   return (
     <div className="flex min-h-[60vh] items-center justify-center rounded-3xl border border-ink-700/60 bg-ink-800/60 p-8 text-center">
       <div>
-        <p className="text-sm text-ink-200">{t("auth.processing")}</p>
+        <p className="text-sm text-ink-100/80">{t("auth.processing")}</p>
         <p className="mt-2 font-display text-2xl">{t("auth.redirecting")}</p>
       </div>
     </div>

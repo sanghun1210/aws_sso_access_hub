@@ -24,7 +24,7 @@ export default function DataTable<T extends { id: string }>({
   return (
     <div className="overflow-hidden rounded-2xl border border-ink-700/60 bg-ink-800/60">
       <table className="w-full text-left text-sm">
-        <thead className="bg-ink-800/80 text-ink-200">
+        <thead className="bg-ink-800/80 text-ink-100/80">
           <tr>
             {columns.map((col) => (
               <th
@@ -40,7 +40,7 @@ export default function DataTable<T extends { id: string }>({
         <tbody>
           {rows.length === 0 ? (
             <tr>
-              <td className="px-4 py-6 text-sm text-ink-200" colSpan={columns.length}>
+              <td className="px-4 py-6 text-sm text-ink-100/80" colSpan={columns.length}>
                 {emptyMessage}
               </td>
             </tr>
@@ -51,7 +51,9 @@ export default function DataTable<T extends { id: string }>({
                 onClick={() => onSelect?.(row)}
                 className={[
                   "cursor-pointer border-t border-ink-700/60 transition",
-                  selectedId === row.id ? "bg-ink-700/70" : "hover:bg-ink-700/40",
+                  selectedId === row.id
+                    ? "bg-ink-700/80 shadow-[inset_3px_0_0_rgb(var(--mint-500))]"
+                    : "hover:bg-ink-700/60",
                 ].join(" ")}
               >
                 {columns.map((col) => (

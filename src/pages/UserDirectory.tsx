@@ -61,9 +61,9 @@ export default function UserDirectory() {
       <div className="space-y-6">
         <section className="flex items-start justify-between">
           <div>
-            <p className="text-sm text-ink-200">{t("users.eyebrow")}</p>
+            <p className="text-sm text-ink-100/80">{t("users.eyebrow")}</p>
             <h1 className="font-display text-3xl">{t("users.title")}</h1>
-            <p className="mt-2 text-sm text-ink-200">{t("users.subtitle")}</p>
+            <p className="mt-2 text-sm text-ink-100/80">{t("users.subtitle")}</p>
           </div>
         </section>
         <LoadingState title={t("common.loading")} description={t("common.loadingHint")} />
@@ -75,9 +75,9 @@ export default function UserDirectory() {
     <div className="space-y-6">
       <section className="flex items-start justify-between">
         <div>
-          <p className="text-sm text-ink-200">{t("users.eyebrow")}</p>
+          <p className="text-sm text-ink-100/80">{t("users.eyebrow")}</p>
           <h1 className="font-display text-3xl">{t("users.title")}</h1>
-          <p className="mt-2 text-sm text-ink-200">{t("users.subtitle")}</p>
+          <p className="mt-2 text-sm text-ink-100/80">{t("users.subtitle")}</p>
         </div>
       </section>
 
@@ -113,17 +113,17 @@ export default function UserDirectory() {
               <DetailPanel title={selected.displayName} subtitle={selected.userName}>
                 <div className="grid gap-4">
                   <div className="rounded-2xl border border-ink-700/60 bg-ink-900/60 p-4">
-                    <p className="text-xs uppercase tracking-[0.3em] text-ink-200">{t("users.basic")}</p>
+                    <p className="text-xs uppercase tracking-[0.3em] text-ink-100/80">{t("users.basic")}</p>
                     <div className="mt-3 grid grid-cols-2 gap-3 text-sm">
                       <div>
-                        <p className="text-ink-200">{t("users.email")}</p>
+                        <p className="text-ink-100/80">{t("users.email")}</p>
                         <p>{selected.email}</p>
                       </div>
                     </div>
                   </div>
 
                   <div className="rounded-2xl border border-ink-700/60 bg-ink-900/60 p-4">
-                    <p className="text-xs uppercase tracking-[0.3em] text-ink-200">{t("users.groups")}</p>
+                    <p className="text-xs uppercase tracking-[0.3em] text-ink-100/80">{t("users.groups")}</p>
                     <div className="mt-3 flex flex-wrap gap-2">
                       {selected.groups.map((group) => (
                         <span key={group} className="rounded-full border border-ink-700/70 px-3 py-1 text-xs">
@@ -134,7 +134,7 @@ export default function UserDirectory() {
                   </div>
 
                   <div className="rounded-2xl border border-ink-700/60 bg-ink-900/60 p-4">
-                    <p className="text-xs uppercase tracking-[0.3em] text-ink-200">{t("users.projects")}</p>
+                    <p className="text-xs uppercase tracking-[0.3em] text-ink-100/80">{t("users.projects")}</p>
                     <div className="mt-3 space-y-2 text-sm">
                       {selected.projects.map((project) => (
                         <div key={project} className="rounded-xl border border-ink-700/70 px-3 py-2">

@@ -35,9 +35,9 @@ export default function Dashboard() {
       <div className="space-y-6">
         <section className="flex items-start justify-between">
           <div>
-            <p className="text-sm text-ink-200">{t("dashboard.eyebrow")}</p>
+            <p className="text-sm text-ink-100/80">{t("dashboard.eyebrow")}</p>
             <h1 className="font-display text-3xl">{t("dashboard.title")}</h1>
-            <p className="mt-2 text-sm text-ink-200">{t("dashboard.subtitle")}</p>
+            <p className="mt-2 text-sm text-ink-100/80">{t("dashboard.subtitle")}</p>
           </div>
         </section>
         <LoadingState title={t("common.loading")} description={t("common.loadingHint")} variant="dashboard" />
@@ -50,9 +50,9 @@ export default function Dashboard() {
       <div className="space-y-6">
         <section className="flex items-start justify-between">
           <div>
-            <p className="text-sm text-ink-200">{t("dashboard.eyebrow")}</p>
+            <p className="text-sm text-ink-100/80">{t("dashboard.eyebrow")}</p>
             <h1 className="font-display text-3xl">{t("dashboard.title")}</h1>
-            <p className="mt-2 text-sm text-ink-200">{t("dashboard.subtitle")}</p>
+            <p className="mt-2 text-sm text-ink-100/80">{t("dashboard.subtitle")}</p>
           </div>
         </section>
         <ErrorState
@@ -80,9 +80,9 @@ export default function Dashboard() {
     <div className="space-y-6">
       <section className="flex items-start justify-between">
         <div>
-          <p className="text-sm text-ink-200">{t("dashboard.eyebrow")}</p>
+          <p className="text-sm text-ink-100/80">{t("dashboard.eyebrow")}</p>
           <h1 className="font-display text-3xl">{t("dashboard.title")}</h1>
-          <p className="mt-2 text-sm text-ink-200">{t("dashboard.subtitle")}</p>
+          <p className="mt-2 text-sm text-ink-100/80">{t("dashboard.subtitle")}</p>
         </div>
       </section>
 
@@ -109,32 +109,32 @@ export default function Dashboard() {
 
       <section className="grid gap-4 lg:grid-cols-3">
         <div className="rounded-3xl border border-ink-700/60 bg-ink-800/70 p-5 shadow-soft">
-          <p className="text-xs uppercase tracking-[0.3em] text-ink-200">{t("dashboard.weeklyChanges")}</p>
+          <p className="text-xs uppercase tracking-[0.3em] text-ink-100/80">{t("dashboard.weeklyChanges")}</p>
           <p className="mt-4 font-display text-3xl">{dashboardStats?.weeklyChanges ?? 0}</p>
-          <p className="text-xs text-ink-200">{t("dashboard.weeklyChangesHint")}</p>
+          <p className="text-xs text-ink-100/80">{t("dashboard.weeklyChangesHint")}</p>
         </div>
         <div className="rounded-3xl border border-ink-700/60 bg-ink-800/70 p-5 shadow-soft">
-          <p className="text-xs uppercase tracking-[0.3em] text-ink-200">{t("dashboard.weeklyNewGroups")}</p>
+          <p className="text-xs uppercase tracking-[0.3em] text-ink-100/80">{t("dashboard.weeklyNewGroups")}</p>
           <p className="mt-4 font-display text-3xl">{dashboardStats?.weeklyNewGroups ?? 0}</p>
-          <p className="text-xs text-ink-200">{t("dashboard.weeklyNewGroupsHint")}</p>
+          <p className="text-xs text-ink-100/80">{t("dashboard.weeklyNewGroupsHint")}</p>
         </div>
         <div className="rounded-3xl border border-ink-700/60 bg-ink-800/70 p-5 shadow-soft">
-          <p className="text-xs uppercase tracking-[0.3em] text-ink-200">{t("dashboard.failedAudits")}</p>
+          <p className="text-xs uppercase tracking-[0.3em] text-ink-100/80">{t("dashboard.failedAudits")}</p>
           <p className="mt-4 font-display text-3xl text-amber-200">{dashboardStats?.failedAudits ?? 0}</p>
-          <p className="text-xs text-ink-200">{t("dashboard.failedAuditsHint")}</p>
+          <p className="text-xs text-ink-100/80">{t("dashboard.failedAuditsHint")}</p>
         </div>
       </section>
 
       <section className="grid gap-6 lg:grid-cols-[2fr,3fr]">
         <div className="rounded-3xl border border-ink-700/60 bg-ink-800/70 p-6 shadow-soft">
           <p className="font-display text-xl">{t("dashboard.affiliateSnapshot")}</p>
-          <p className="text-sm text-ink-200">{t("dashboard.affiliateSnapshotHint")}</p>
+          <p className="text-sm text-ink-100/80">{t("dashboard.affiliateSnapshotHint")}</p>
           <div className="mt-5 space-y-3">
             {(dashboardStats?.affiliateBreakdown ?? []).map((item) => (
               <div key={item.affiliateCode} className="rounded-2xl border border-ink-700/60 bg-ink-900/60 p-4">
                 <div className="flex items-center justify-between">
                   <p className="font-display text-lg">{item.affiliateCode.toUpperCase()}</p>
-                  <p className="text-xs text-ink-200">Users {item.users}</p>
+                  <p className="text-xs text-ink-100/80">Users {item.users}</p>
                 </div>
                 <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-ink-700/60">
                   <div
@@ -142,7 +142,7 @@ export default function Dashboard() {
                     style={{ width: `${Math.min(100, item.users / 7)}%` }}
                   />
                 </div>
-                <p className="mt-2 text-xs text-ink-200">Groups {item.groups}</p>
+                <p className="mt-2 text-xs text-ink-100/80">Groups {item.groups}</p>
               </div>
             ))}
           </div>
@@ -150,7 +150,7 @@ export default function Dashboard() {
 
         <div>
           <p className="font-display text-xl">{t("dashboard.affiliateTable")}</p>
-          <p className="text-sm text-ink-200">{t("dashboard.affiliateTableHint")}</p>
+          <p className="text-sm text-ink-100/80">{t("dashboard.affiliateTableHint")}</p>
           <div className="mt-4">
             <DataTable
               columns={[
