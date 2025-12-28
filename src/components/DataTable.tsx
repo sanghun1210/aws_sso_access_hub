@@ -56,11 +56,14 @@ export default function DataTable<T extends { id: string }>({
                     : "hover:bg-ink-700/60",
                 ].join(" ")}
               >
-                {columns.map((col) => (
-                  <td key={String(col.key)} className="px-4 py-3 text-ink-100">
-                    {String(row[col.key])}
-                  </td>
-                ))}
+                {columns.map((col) => {
+                  const value = row[col.key] as React.ReactNode;
+                  return (
+                    <td key={String(col.key)} className="px-4 py-3 text-ink-100">
+                      {value ?? "-"}
+                    </td>
+                  );
+                })}
               </tr>
             ))
           )}

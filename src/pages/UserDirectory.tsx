@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import DataTable from "../components/DataTable";
@@ -12,9 +13,37 @@ import LoadingState from "../components/LoadingState";
 
 type UserRow = {
   id: string;
+  affiliate?: string;
   userName: string;
   displayName: string;
   email: string;
+};
+
+type UserTableRow = Omit<UserRow, "affiliate"> & {
+  affiliate: ReactNode;
+};
+
+const affiliateStyles: Record<string, { label: string; className: string }> = {
+  hds: {
+    label: "HDS",
+    className: "bg-fuchsia-300 text-slate-900 ring-1 ring-slate-900/10",
+  },
+  pap: {
+    label: "PAP",
+    className: "bg-cyan-300 text-slate-900 ring-1 ring-slate-900/10",
+  },
+  tec: {
+    label: "TEC",
+    className: "bg-lime-300 text-slate-900 ring-1 ring-slate-900/10",
+  },
+  pns: {
+    label: "PNS",
+    className: "bg-amber-300 text-slate-900 ring-1 ring-slate-900/10",
+  },
+  lgs: {
+    label: "LGS",
+    className: "bg-violet-300 text-slate-900 ring-1 ring-slate-900/10",
+  },
 };
 
 export default function UserDirectory() {
@@ -71,6 +100,7 @@ export default function UserDirectory() {
       : users;
     return filtered.map((user) => ({
       id: user.id,
+      affiliate: user.affiliate,
       userName: user.userName ?? user.name ?? "",
       displayName: user.displayName ?? user.name ?? user.userName ?? "",
       email: user.email ?? "",
@@ -115,9 +145,24 @@ export default function UserDirectory() {
                     columns={[
                       { key: "userName", label: t("columns.userName") },
                       { key: "displayName", label: t("columns.displayName") },
+                      { key: "affiliate", label: t("columns.affiliate") },
                       { key: "email", label: t("columns.email") },
                     ]}
-                    rows={rows}
+                    rows={rows.map((row): UserTableRow => {
+                      const key = row.affiliate?.toLowerCase() ?? "";
+                      const styles = affiliateStyles[key] ?? {
+                        label: row.affiliate?.toUpperCase() ?? "N/A",
+                        className: "bg-ink-700/80 text-ink-100",
+                      };
+                      return {
+                        ...row,
+                        affiliate: (
+                          <span className={`inline-flex items-center rounded-full px-3 py-1 text-[11px] font-semibold ${styles.className}`}>
+                            {styles.label}
+                          </span>
+                        ),
+                      };
+                    })}
                     selectedId={selected?.id}
                     onSelect={(row) => setSelectedId(row.id)}
                     emptyMessage={isFetching ? t("common.loading") : t("table.empty")}
