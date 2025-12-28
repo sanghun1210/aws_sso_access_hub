@@ -44,3 +44,33 @@ export const normalizeList = <T>(payload: unknown): T[] => {
   }
   return [];
 };
+
+type PaginatedPayload<T> = {
+  items?: T[];
+  nextToken?: string;
+};
+
+export const fetchAllPages = async <T>(path: string): Promise<T[]> => {
+  const items: T[] = [];
+  const seenTokens = new Set<string>();
+  let nextToken: string | undefined;
+
+  while (true) {
+    const url = nextToken
+      ? `${path}${path.includes("?") ? "&" : "?"}nextToken=${encodeURIComponent(nextToken)}`
+      : path;
+    const payload = await fetchJson<unknown>(url);
+
+    if (Array.isArray(payload)) return payload as T[];
+    if (!payload || typeof payload !== "object" || !("items" in payload)) return [];
+
+    const page = payload as PaginatedPayload<T>;
+    if (page.items?.length) items.push(...page.items);
+
+    if (!page.nextToken || seenTokens.has(page.nextToken)) break;
+    seenTokens.add(page.nextToken);
+    nextToken = page.nextToken;
+  }
+
+  return items;
+};

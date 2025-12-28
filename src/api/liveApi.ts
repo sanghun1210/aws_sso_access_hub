@@ -1,4 +1,4 @@
-import { fetchJson, normalizeList } from "./client";
+import { fetchAllPages, fetchJson, normalizeList } from "./client";
 
 type DashboardResponse = {
   userCount: number;
@@ -55,8 +55,40 @@ type AuditResponse = {
 export const fetchDashboard = () => fetchJson<DashboardResponse>("/viewer/dashboard");
 
 export const fetchUsers = async () => {
-  const payload = await fetchJson<unknown>("/viewer/users");
-  return normalizeList<UserResponse>(payload);
+  return fetchAllPages<UserResponse>("/viewer/users");
+};
+
+export const fetchUsersAll = async ({ q }: { q?: string } = {}) => {
+  const params = new URLSearchParams();
+  if (q) params.set("q", q);
+  const path = params.toString() ? `/viewer/users?${params}` : "/viewer/users";
+  const items = await fetchAllPages<UserResponse>(path);
+  return { items, nextToken: undefined };
+};
+
+export const fetchUsersPage = async ({
+  q,
+  nextToken,
+  limit = 50,
+}: {
+  q?: string;
+  nextToken?: string;
+  limit?: number;
+} = {}) => {
+  const params = new URLSearchParams();
+  if (q) params.set("q", q);
+  if (limit) params.set("limit", String(limit));
+  if (nextToken) params.set("nextToken", nextToken);
+  const path = params.toString() ? `/viewer/users?${params}` : "/viewer/users";
+  const payload = await fetchJson<unknown>(path);
+  if (Array.isArray(payload)) {
+    return { items: payload as UserResponse[], nextToken: undefined };
+  }
+  if (payload && typeof payload === "object" && "items" in payload) {
+    const { items, nextToken: token } = payload as { items?: UserResponse[]; nextToken?: string };
+    return { items: items ?? [], nextToken: token };
+  }
+  return { items: [], nextToken: undefined };
 };
 
 export const fetchGroups = async () => {

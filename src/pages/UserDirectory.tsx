@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery } from "@tanstack/react-query";
 import DataTable from "../components/DataTable";
 import DetailPanel from "../components/DetailPanel";
 import SearchBar from "../components/SearchBar";
-import { fetchUsers } from "../api";
+import { fetchUsersAll, fetchUsersPage } from "../api";
 import { startLogin } from "../auth";
 import ErrorState from "../components/ErrorState";
 import { isUnauthorizedError } from "../api/client";
@@ -20,18 +20,40 @@ type UserRow = {
 export default function UserDirectory() {
   const { t } = useTranslation();
   const [query, setQuery] = useState("");
+  const queryTerm = query.trim().toLowerCase();
+  const isSearchActive = queryTerm.length > 0;
   const {
-    data: users = [],
+    data,
     isLoading,
+    isFetching,
     isError,
     error,
     refetch,
-  } = useQuery({
-    queryKey: ["users"],
-    queryFn: fetchUsers,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+  } = useInfiniteQuery({
+    queryKey: ["users", isSearchActive ? "search" : "list"],
+    queryFn: ({ pageParam }) => {
+      if (isSearchActive) {
+        if (pageParam) {
+          return Promise.resolve({ items: [], nextToken: undefined });
+        }
+        return fetchUsersAll();
+      }
+      return fetchUsersPage({ nextToken: pageParam });
+    },
+    initialPageParam: undefined,
+    getNextPageParam: (lastPage) => lastPage.nextToken ?? undefined,
+    placeholderData: (previous) => previous,
   });
+  const users = useMemo(() => data?.pages.flatMap((page) => page.items) ?? [], [data]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const unauthorized = isUnauthorizedError(error);
+
+  useEffect(() => {
+    setSelectedId(null);
+  }, [query]);
 
   useEffect(() => {
     if (!selectedId && users.length > 0) {
@@ -40,36 +62,24 @@ export default function UserDirectory() {
   }, [selectedId, users]);
 
   const rows: UserRow[] = useMemo(() => {
-    return users
-      .filter((user) =>
-        [user.userName ?? user.name ?? "", user.displayName ?? user.name ?? "", user.email].some((value) =>
-          value.toLowerCase().includes(query.toLowerCase())
+    const filtered = isSearchActive
+      ? users.filter((user) =>
+          [user.userName ?? "", user.displayName ?? "", user.name ?? "", user.email ?? ""].some((value) =>
+            value.toLowerCase().includes(queryTerm)
+          )
         )
-      )
-      .map((user) => ({
-        id: user.id,
-        userName: user.userName ?? user.name ?? "",
-        displayName: user.displayName ?? user.name ?? user.userName ?? "",
-        email: user.email,
-      }));
-  }, [query, users]);
+      : users;
+    return filtered.map((user) => ({
+      id: user.id,
+      userName: user.userName ?? user.name ?? "",
+      displayName: user.displayName ?? user.name ?? user.userName ?? "",
+      email: user.email ?? "",
+    }));
+  }, [isSearchActive, queryTerm, users]);
 
   const selected = users.find((user) => user.id === selectedId) ?? users[0];
 
-  if (isLoading) {
-    return (
-      <div className="space-y-6">
-        <section className="flex items-start justify-between">
-          <div>
-            <p className="text-sm text-ink-100/80">{t("users.eyebrow")}</p>
-            <h1 className="font-display text-3xl">{t("users.title")}</h1>
-            <p className="mt-2 text-sm text-ink-100/80">{t("users.subtitle")}</p>
-          </div>
-        </section>
-        <LoadingState title={t("common.loading")} description={t("common.loadingHint")} />
-      </div>
-    );
-  }
+  const isInitialLoading = isLoading && users.length === 0;
 
   return (
     <div className="space-y-6">
@@ -97,17 +107,34 @@ export default function UserDirectory() {
 
           <section className="grid gap-6 lg:grid-cols-[1.3fr,1fr]">
             <div>
-              <DataTable
-                columns={[
-                  { key: "userName", label: t("columns.userName") },
-                  { key: "displayName", label: t("columns.displayName") },
-                  { key: "email", label: t("columns.email") },
-                ]}
-                rows={rows}
-                selectedId={selected?.id}
-                onSelect={(row) => setSelectedId(row.id)}
-                emptyMessage={t("table.empty")}
-              />
+              {isInitialLoading ? (
+                <LoadingState title={t("common.loading")} description={t("common.loadingHint")} />
+              ) : (
+                <>
+                  <DataTable
+                    columns={[
+                      { key: "userName", label: t("columns.userName") },
+                      { key: "displayName", label: t("columns.displayName") },
+                      { key: "email", label: t("columns.email") },
+                    ]}
+                    rows={rows}
+                    selectedId={selected?.id}
+                    onSelect={(row) => setSelectedId(row.id)}
+                    emptyMessage={isFetching ? t("common.loading") : t("table.empty")}
+                  />
+                  {!isSearchActive && hasNextPage ? (
+                    <div className="mt-4 flex justify-center">
+                      <button
+                        onClick={() => fetchNextPage()}
+                        disabled={isFetchingNextPage}
+                        className="rounded-xl border border-ink-700/70 px-4 py-2 text-xs text-ink-100/80 hover:text-ink-100 disabled:cursor-not-allowed disabled:opacity-60"
+                      >
+                        {isFetchingNextPage ? t("common.loading") : t("common.loadMore")}
+                      </button>
+                    </div>
+                  ) : null}
+                </>
+              )}
             </div>
             {selected ? (
               <DetailPanel title={selected.displayName} subtitle={selected.userName}>
