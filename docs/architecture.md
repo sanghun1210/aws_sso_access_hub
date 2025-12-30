@@ -1,3 +1,7 @@
+# 아키텍처 명세서
+
+DataGov DAP Access Hub의 전체 아키텍처, 데이터 모델, API 계약, 권한 매트릭스를 정의합니다.
+
 ## 프로젝트 개요
 - 목표: SSO 사용자/그룹/계정 할당을 셀프서비스로 조회·관리하고 모든 변경을 DynamoDB 감사 로그로 기록.
 - 대상: DataZone + Identity Center 운영용 내부 콘솔(SEO 불필요).
@@ -181,6 +185,7 @@
 ### DELETE /admin/membership
 - Body: { groupId, userId }
 - Response: { groupId, userId }
+
 ## 메뉴(최소)
 - Dashboard (요약 지표)
 - User Directory
