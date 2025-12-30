@@ -17,7 +17,7 @@ export const fetchUsersAll = async ({ q }: { q?: string } = {}) => {
   const query = q?.toLowerCase().trim();
   const items = query
     ? users.filter((user) =>
-        [user.userName, user.displayName, user.name, user.email].some((value) =>
+        [user.userName, user.displayName, user.email].some((value) =>
           (value ?? "").toLowerCase().includes(query)
         )
       )
@@ -38,7 +38,7 @@ export const fetchUsersPage = async ({
   const query = q?.toLowerCase().trim();
   const filtered = query
     ? users.filter((user) =>
-        [user.userName, user.displayName, user.name, user.email].some((value) =>
+        [user.userName, user.displayName, user.email].some((value) =>
           (value ?? "").toLowerCase().includes(query)
         )
       )

@@ -12,6 +12,18 @@ import { isUnauthorizedError } from "../api/client";
 import LoadingState from "../components/LoadingState";
 import { useFilteredData } from "../hooks/useFilteredData";
 
+type User = {
+  id: string;
+  userName?: string;
+  displayName?: string;
+  name?: string;
+  email: string;
+  status: string;
+  affiliate?: string;
+  groups?: string[];
+  projects?: string[];
+};
+
 type UserRow = {
   id: string;
   affiliate?: string;
@@ -63,7 +75,7 @@ export default function UserDirectory() {
     isFetchingNextPage,
   } = useInfiniteQuery({
     queryKey: ["users", isSearchActive ? "search" : "list"],
-    queryFn: ({ pageParam }) => {
+    queryFn: ({ pageParam }: { pageParam: string | undefined }) => {
       if (isSearchActive) {
         if (pageParam) {
           return Promise.resolve({ items: [], nextToken: undefined });
@@ -72,8 +84,9 @@ export default function UserDirectory() {
       }
       return fetchUsersPage({ nextToken: pageParam });
     },
-    initialPageParam: undefined,
-    getNextPageParam: (lastPage) => lastPage.nextToken ?? undefined,
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (lastPage: { items: User[]; nextToken: string | undefined }) =>
+      lastPage.nextToken ?? undefined,
     placeholderData: (previous) => previous,
   });
   const users = useMemo(() => data?.pages.flatMap((page) => page.items) ?? [], [data]);
@@ -178,7 +191,10 @@ export default function UserDirectory() {
               )}
             </div>
             {selected ? (
-              <DetailPanel title={selected.displayName} subtitle={selected.userName}>
+              <DetailPanel
+                title={selected.displayName ?? selected.userName ?? selected.email}
+                subtitle={selected.userName ?? selected.email}
+              >
                 <div className="grid gap-4">
                   <div className="rounded-2xl border border-ink-700/60 bg-ink-900/60 p-4">
                     <p className="text-xs uppercase tracking-[0.3em] text-ink-100/80">{t("users.basic")}</p>
@@ -193,7 +209,7 @@ export default function UserDirectory() {
                   <div className="rounded-2xl border border-ink-700/60 bg-ink-900/60 p-4">
                     <p className="text-xs uppercase tracking-[0.3em] text-ink-100/80">{t("users.groups")}</p>
                     <div className="mt-3 flex flex-wrap gap-2">
-                      {selected.groups.map((group) => (
+                      {(selected.groups ?? []).map((group) => (
                         <span key={group} className="rounded-full border border-ink-700/70 px-3 py-1 text-xs">
                           {group}
                         </span>
@@ -204,7 +220,7 @@ export default function UserDirectory() {
                   <div className="rounded-2xl border border-ink-700/60 bg-ink-900/60 p-4">
                     <p className="text-xs uppercase tracking-[0.3em] text-ink-100/80">{t("users.projects")}</p>
                     <div className="mt-3 space-y-2 text-sm">
-                      {selected.projects.map((project) => (
+                      {(selected.projects ?? []).map((project) => (
                         <div key={project} className="rounded-xl border border-ink-700/70 px-3 py-2">
                           {project}
                         </div>

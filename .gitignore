@@ -7,3 +7,9 @@ node_modules
 .DS_Store
 dist
 cdk.out
+
+# Build artifacts
+tsconfig.tsbuildinfo
+
+# Claude Code
+.claude/

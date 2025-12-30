@@ -59,7 +59,7 @@ export default function GroupDirectory() {
     data: users = [],
     isLoading: isUsersLoading,
     isError: isUsersError,
-  } = useQuery({
+  } = useQuery<Member[]>({
     queryKey: ["users"],
     queryFn: fetchUsers,
   });

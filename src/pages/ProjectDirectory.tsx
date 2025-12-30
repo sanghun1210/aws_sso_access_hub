@@ -129,7 +129,7 @@ export default function ProjectDirectory() {
                 <div className="rounded-2xl border border-ink-700/60 bg-ink-900/60 p-4">
                   <p className="text-xs uppercase tracking-[0.3em] text-ink-100/80">{t("projects.accessGroups")}</p>
                   <div className="mt-3 space-y-2 text-sm">
-                    {selected.groups.map((group) => (
+                    {(selected.groups ?? []).map((group) => (
                       <div key={group} className="rounded-xl border border-ink-700/70 px-3 py-2">
                         {group}
                       </div>

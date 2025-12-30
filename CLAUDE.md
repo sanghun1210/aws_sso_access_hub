@@ -81,12 +81,20 @@ Vite를 사용하는 `src/`의 React 19 SPA:
   - `mockApi.ts`: 개발용 Mock 데이터
   - `VITE_API_MODE`를 통한 환경 기반 전환
 
+- **레이아웃** (`src/layouts/`):
+  - `AppShell`: 메인 레이아웃 컨테이너 (22줄로 축소, Phase 1.2 리팩토링 완료)
+
 - **페이지** (`src/pages/`): Dashboard, UserDirectory, GroupDirectory, ProjectDirectory, AuditLog
-- **컴포넌트** (`src/components/`): DataTable, SearchBar, StatCard, LoadingState, ErrorState
+
+- **컴포넌트** (`src/components/`):
+  - **데이터 표시**: DataTable, SearchBar, StatCard, LoadingState, ErrorState
+  - **레이아웃 요소**: Sidebar, TopBar, ProfileDropdown (AppShell에서 분리)
+
 - **커스텀 훅** (`src/hooks/`):
   - `useFilteredData`: 검색 기능을 위한 범용 데이터 필터링 훅
   - `useTheme`: 테마 관리 (localStorage 지속성이 있는 light/dark/system 모드)
   - `useAuth`: 탭 간 동기화가 있는 인증 상태 관리
+
 - **스타일링**: Tailwind CSS + shadcn/ui (Radix) + 다크 모드 지원
 
 ### 데이터 모델
