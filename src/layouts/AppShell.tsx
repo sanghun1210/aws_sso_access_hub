@@ -12,7 +12,7 @@ export default function AppShell() {
         <Sidebar role={role} />
         <div className="flex min-h-screen flex-1 flex-col">
           <TopBar isAuthenticated={isAuthenticated} profile={profile} role={role} />
-          <main className="flex-1 bg-[radial-gradient(circle_at_top,_rgba(47,213,160,0.08),_transparent_55%),radial-gradient(circle_at_bottom,_rgba(74,168,255,0.1),_transparent_50%)] px-8 py-6">
+          <main className="flex-1 bg-gradient-to-br from-indigo-500/5 via-transparent to-sky-500/5 px-10 py-8">
             <Outlet />
           </main>
         </div>

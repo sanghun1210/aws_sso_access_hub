@@ -70,4 +70,22 @@ describe("StatCard", () => {
 
     expect(screen.getByText("Active")).toBeInTheDocument();
   });
+
+  it("variant prop이 적용됨", () => {
+    const { container } = render(
+      <StatCard label="Test" value="100" variant="indigo" />
+    );
+
+    const card = container.querySelector(".border-indigo-600\\/30");
+    expect(card).toBeInTheDocument();
+  });
+
+  it("기본 variant는 indigo", () => {
+    const { container } = render(
+      <StatCard label="Test" value="100" />
+    );
+
+    const card = container.querySelector(".border-indigo-600\\/30");
+    expect(card).toBeInTheDocument();
+  });
 });

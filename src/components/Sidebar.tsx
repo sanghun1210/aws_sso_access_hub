@@ -35,22 +35,25 @@ export default function Sidebar({ role }: SidebarProps) {
   const { t } = useTranslation();
 
   return (
-    <aside className="w-72 border-r border-ink-700/60 bg-gradient-to-b from-ink-900 via-ink-900 to-ink-800/95">
-      <div className="px-6 py-6">
-        <div className="flex items-center gap-3">
-          <div className="grid h-11 w-11 place-items-center rounded-2xl bg-mint-600 text-ink-900 font-display text-lg">
-            DH
+    <aside className="w-72 border-r border-ink-700/60 bg-gradient-to-b from-ink-800 via-ink-800 to-ink-900 backdrop-blur-sm shadow-lg dark:from-ink-900 dark:via-ink-900 dark:to-ink-800/95">
+      <div className="px-6 py-7">
+        <div className="group flex items-center gap-3 cursor-default">
+          <div className="relative">
+            <div className="grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br from-indigo-600 to-indigo-500 text-white font-display text-lg shadow-glow-indigo transition-all duration-300 group-hover:shadow-glow-indigo group-hover:scale-105">
+              DH
+            </div>
+            <div className="absolute inset-0 rounded-2xl bg-indigo-600/20 blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
           </div>
           <div>
-            <p className="font-display text-lg">DAP Access Hub</p>
-            <p className="text-xs text-ink-100/80">SSO Console · MVP</p>
+            <p className="font-display text-lg font-semibold text-ink-100">DAP Access Hub</p>
+            <p className="text-xs text-ink-200">SSO Console · MVP</p>
           </div>
         </div>
       </div>
-      <nav className="px-4">
-        <p className="px-3 text-xs uppercase tracking-[0.2em] text-ink-100">{t("common.navigate")}</p>
-        <div className="mt-3 h-px bg-ink-700/70" />
-        <div className="mt-4 space-y-1">
+      <nav className="px-4 pb-6">
+        <p className="px-3 text-xs uppercase tracking-[0.25em] text-ink-200/90 font-semibold">{t("common.navigate")}</p>
+        <div className="mt-3 h-px bg-gradient-to-r from-transparent via-ink-700/70 to-transparent" />
+        <div className="mt-5 space-y-1.5">
           {navItems.filter((item) => canAccess(role, item.access)).map((item) => {
             const Icon = item.icon;
             return (
@@ -59,18 +62,18 @@ export default function Sidebar({ role }: SidebarProps) {
                 to={item.to}
                 className={({ isActive }) =>
                   [
-                    "group flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-semibold transition",
+                    "group relative flex items-center justify-between rounded-xl px-3.5 py-3 text-sm font-semibold transition-all duration-200",
                     isActive
-                      ? "bg-ink-600/80 text-ink-100 shadow-soft"
-                      : "text-ink-100 hover:bg-ink-800/90 hover:text-ink-100",
+                      ? "bg-gradient-to-r from-indigo-600/20 to-transparent text-ink-100 shadow-[inset_3px_0_0_rgb(var(--indigo-500))] dark:from-indigo-600/15"
+                      : "text-ink-200 hover:bg-ink-700/40 hover:text-ink-100 hover:shadow-[inset_3px_0_0_rgba(99,102,241,0.4)] dark:hover:bg-ink-800/90",
                   ].join(" ")
                 }
               >
                 <span className="flex items-center gap-3">
-                  <Icon className="h-4 w-4" />
+                  <Icon className="h-4 w-4 transition-transform duration-200 group-hover:scale-110" />
                   {t(item.labelKey)}
                 </span>
-                <ChevronRight className="h-4 w-4 opacity-0 transition group-hover:opacity-100" />
+                <ChevronRight className="h-4 w-4 opacity-0 transition-all duration-200 group-hover:opacity-100 group-hover:translate-x-0.5" />
               </NavLink>
             );
           })}
