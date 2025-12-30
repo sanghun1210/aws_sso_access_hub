@@ -15,7 +15,7 @@ interface TopBarProps {
 
 export default function TopBar({ isAuthenticated, profile, role }: TopBarProps) {
   const { t, i18n } = useTranslation();
-  const { resolvedTheme, toggleTheme } = useTheme();
+  const { theme, toggleTheme } = useTheme();
   const [profileOpen, setProfileOpen] = useState(false);
 
   const toggleLocale = () => {
@@ -34,7 +34,7 @@ export default function TopBar({ isAuthenticated, profile, role }: TopBarProps) 
           className="rounded-full border border-ink-700/70 p-2 text-ink-100/80 hover:text-ink-100"
           aria-label={t("common.toggleTheme")}
         >
-          {resolvedTheme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+          {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
         </button>
         <button
           onClick={toggleLocale}

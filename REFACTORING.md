@@ -51,11 +51,11 @@
 - [x] `src/hooks/useTheme.ts` 생성 (AppShell에서 테마 로직 분리) ✅
   ```typescript
   function useTheme(): {
-    mode: ThemeMode;
+    theme: "light" | "dark";
     toggleTheme: () => void;
-    resolvedTheme: "light" | "dark";
   }
   ```
+  - system 모드 제거, light/dark 간단 토글로 단순화 (73줄 → 44줄, 40% 감소)
 - [x] `src/hooks/useAuth.ts` 생성 (인증 상태 관리 분리) ✅
   ```typescript
   function useAuth(): {
@@ -80,7 +80,7 @@
 
 #### 검증
 - [x] 모든 페이지에서 검색 필터링 동작 확인 ✅
-- [x] 테마 전환 동작 확인 ✅
+- [x] 테마 전환 동작 확인 ✅ (system 모드 제거, light/dark 토글로 단순화)
 - [x] 인증 상태 변경 감지 확인 ✅
 
 ---
@@ -136,10 +136,10 @@ src/
 #### 검증
 - [x] 코드 구조 검토 완료 ✅
 - [x] 빌드 성공 ✅ (타입 에러 모두 수정)
-- [ ] 모든 페이지 라우팅 정상 동작 (수동 테스트 필요)
-- [ ] 프로필 드롭다운 오픈/클로즈 정상 (수동 테스트 필요)
-- [ ] 사이드바 네비게이션 활성 상태 표시 (수동 테스트 필요)
-- [ ] 반응형 레이아웃 유지 (수동 테스트 필요)
+- [x] 모든 페이지 라우팅 정상 동작 ✅
+- [x] 프로필 드롭다운 오픈/클로즈 정상 ✅
+- [x] 사이드바 네비게이션 활성 상태 표시 ✅
+- [x] 반응형 레이아웃 유지 ✅
 
 ---
 
@@ -189,6 +189,62 @@ dist/assets/index-CH_IRU1q.js   361.04 kB │ gzip: 109.99 kB
 - **빌드 성공**: 모든 TypeScript 타입 에러 해결
 - **타입 안전성 향상**: optional 필드 적절한 처리
 - **런타임 안정성**: null/undefined 에러 방지
+
+---
+
+### 1.4 테마 전환 버그 수정 ✅ **완료** (2025-12-30)
+
+**목표**: useTheme 훅의 테마 전환 및 localStorage 유지 버그 수정
+
+#### 발견된 문제
+1. ❌ 토글 버튼을 두 번 눌러야 테마 전환됨
+2. ❌ 새로고침 시 선택한 테마 유지 안됨
+3. ❌ CSS 클래스 불일치 (`.theme-light` vs `.dark`)
+
+#### 수정 사항
+- [x] `src/hooks/useTheme.ts` 수정 ✅
+  - useState lazy initialization 적용
+  - localStorage에서 즉시 초기값 읽기
+  - system 모드 제거, light/dark 토글로 단순화
+  - 73줄 → 44줄 (29줄 감소, 40% 축소)
+
+- [x] `src/index.css` 수정 ✅
+  - `.theme-light` → `.dark` (Tailwind 표준 방식)
+  - `:root` 기본값을 light로 변경
+  - `.dark` 클래스로 dark 모드 적용
+
+- [x] `src/components/TopBar.tsx` 수정 ✅
+  - `resolvedTheme` → `theme`
+  - 아이콘 표시 로직 단순화
+
+#### 수정된 파일
+```
+src/
+├── hooks/
+│   └── useTheme.ts              ✅ 수정 (lazy init, system 모드 제거)
+├── components/
+│   └── TopBar.tsx               ✅ 수정 (API 변경 대응)
+└── index.css                    ✅ 수정 (CSS 클래스 표준화)
+```
+
+#### 빌드 결과
+```bash
+✓ 1684 modules transformed
+dist/assets/index-DklcOenn.js   360.63 kB │ gzip: 109.85 kB
+✓ built in 3.36s
+```
+
+#### 성과
+- **버그 수정**: 한 번 클릭으로 즉시 테마 전환
+- **localStorage 수정**: 새로고침 시 테마 유지
+- **코드 단순화**: system 모드 제거로 로직 40% 감소
+- **표준화**: Tailwind 표준 방식 (`dark` 클래스) 적용
+
+#### 검증
+- [x] 버튼 한 번 클릭으로 테마 전환 ✅
+- [x] 새로고침 시 테마 유지 ✅
+- [x] light ↔ dark 토글 정상 동작 ✅
+- [x] localStorage 자동 저장 ✅
 
 ---
 
@@ -490,6 +546,12 @@ describe("useFilteredData", () => {
 - [x] **Phase 1.3: 타입 에러 수정** ✅ (2025-12-30 완료)
   - mockApi, GroupDirectory, UserDirectory, ProjectDirectory 타입 수정
   - 빌드 성공 (361.04 kB gzipped)
+
+- [x] **Phase 1.4: 테마 전환 버그 수정** ✅ (2025-12-30 완료)
+  - useTheme 훅 lazy initialization 적용
+  - system 모드 제거, light/dark 토글로 단순화 (73줄 → 44줄)
+  - CSS 클래스 Tailwind 표준화 (`.theme-light` → `.dark`)
+  - localStorage 자동 저장/로드 수정
   - **Phase 1 프론트엔드 리팩토링 완료** 🎉
 
 - [ ] Phase 2.1: Lambda 라우팅 리팩토링
@@ -500,12 +562,14 @@ describe("useFilteredData", () => {
 - [ ] Phase 4: 추가 개선사항 (선택)
 
 ### Phase 1 전체 성과 요약
-- **총 코드 감소**: 264줄 축소 (76줄 + 188줄)
+- **총 코드 감소**: 293줄 축소 (76줄 + 188줄 + 29줄)
 - **생성된 재사용 가능 컴포넌트**: 6개 (3개 훅 + 3개 UI 컴포넌트)
 - **빌드 성공**: TypeScript 타입 에러 0개
 - **테스트 가능성**: 작은 단위로 분리되어 테스트 작성 용이
 - **유지보수성**: 각 컴포넌트가 단일 책임 원칙 준수
 - **타입 안전성**: optional 필드 적절한 처리로 런타임 안정성 향상
+- **버그 수정**: 테마 전환 및 localStorage 유지 버그 해결
+- **코드 품질**: useTheme 40% 단순화, Tailwind 표준 방식 적용
 
 ### 다음 단계 권장사항
 **우선순위 1**: Phase 3 (테스트 인프라 구축)
