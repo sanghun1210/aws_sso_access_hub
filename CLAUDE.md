@@ -17,17 +17,20 @@ DataGov DAP Access Hub - SSO 사용자/그룹/계정 할당 관리 내부 AWS �
 # 프론트엔드
 npm install && npm run dev
 
-# 인프라
-cd infra && npm install && npm run build
-npx cdk deploy -c ssoInstanceArn=... -c identityStoreId=...
+# 인프라 배포 (cdk.json에 설정값 저장되어 있음)
+cd infra
+npm install && npm run build
+npx cdk deploy ComputeStack ApiStack
 ```
+
+**참고**: `ssoInstanceArn`, `identityStoreId`, `datazoneDomainId`는 `infra/cdk.json`에 이미 설정되어 있습니다.
 
 ## 핵심 아키텍처
 
 **기술 스택**:
 - 프론트: React 19 + Vite + TypeScript + Tailwind + shadcn/ui
 - 백엔드: API Gateway + Lambda + Cognito Authorizer
-- 데이터: DynamoDB (Audit + Catalog) + Identity Center API
+- 데이터: DynamoDB (Audit + Catalog) + Identity Center API + DataZone API
 
 **권한 모델 (3단계)**:
 1. CT Admin - 전체 액세스
@@ -35,6 +38,12 @@ npx cdk deploy -c ssoInstanceArn=... -c identityStoreId=...
 3. User - 읽기 전용
 
 **CDK 스택**: DataStack, AuthStack, ComputeStack, ApiStack, ObservabilityStack, FrontendStack
+
+**주요 기능**:
+- 사용자/그룹/프로젝트 디렉토리 (Identity Center 동기화)
+- DataZone 프로젝트 목록 조회 (DataZone API 직접 호출)
+- 감사 로그 (모든 관리 작업 추적)
+- 대시보드 (운영 현황 요약)
 
 ## 핵심 개발 원칙
 
@@ -53,6 +62,12 @@ npx cdk deploy -c ssoInstanceArn=... -c identityStoreId=...
 - Catalog: 빈 `affiliateCode` 저장 안 함 (GSI 제약)
 - API: `/viewer/**` (JWT만), `/admin/**` (그룹 검증 추가)
 - Audit: 모든 관리 작업은 성공/실패 모두 기록
+- DataZone: 도메인 ID는 Lambda 환경변수(`DATAZONE_DOMAIN_ID`)로 설정, `infra/cdk.json`에서 관리
+
+### 환경변수 및 설정
+- **cdk.json**: SSO Instance ARN, Identity Store ID, DataZone Domain ID 저장
+- **Lambda 환경변수**: `DATAZONE_DOMAIN_ID`, `SSO_INSTANCE_ARN`, `IDENTITY_STORE_ID`
+- **.env** (프론트엔드): API 엔드포인트, Cognito 설정
 
 ## 작업 시작 전 필수 안내
 

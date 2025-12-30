@@ -23,6 +23,7 @@ export class ComputeStack extends Stack {
       CATALOG_TABLE_NAME: props.catalogTable.tableName,
       SSO_INSTANCE_ARN: this.node.tryGetContext("ssoInstanceArn") ?? "",
       IDENTITY_STORE_ID: this.node.tryGetContext("identityStoreId") ?? "",
+      DATAZONE_DOMAIN_ID: this.node.tryGetContext("datazoneDomainId") ?? "",
       CORS_ORIGIN: this.node.tryGetContext("corsOrigin") ?? "http://localhost:5173",
     };
 
@@ -61,6 +62,8 @@ export class ComputeStack extends Stack {
           "sso:ListAccountAssignments",
           "sso:ListAccountsForProvisionedPermissionSet",
           "organizations:ListAccounts",
+          "datazone:ListProjects",
+          "datazone:GetProject",
         ],
         resources: ["*"],
       })

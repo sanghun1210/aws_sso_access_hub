@@ -5,6 +5,7 @@ import {
   Users,
   UserCircle2,
   Boxes,
+  Database,
   ClipboardCheck,
   ChevronRight,
 } from "lucide-react";
@@ -24,6 +25,7 @@ const navItems: NavItem[] = [
   { to: "/users", labelKey: "nav.users", icon: UserCircle2, access: "users" },
   { to: "/groups", labelKey: "nav.groups", icon: Users, access: "groups" },
   { to: "/projects", labelKey: "nav.projects", icon: Boxes, access: "projects" },
+  { to: "/datazone", labelKey: "nav.datazone", icon: Database, access: "datazone" },
   { to: "/audit", labelKey: "nav.audit", icon: ClipboardCheck, access: "audit" },
 ];
 

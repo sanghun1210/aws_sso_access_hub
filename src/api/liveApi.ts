@@ -52,6 +52,15 @@ type AuditResponse = {
   timestamp: string;
 };
 
+type DataZoneProjectResponse = {
+  id: string;
+  name: string;
+  description: string;
+  domainId: string;
+  createdBy: string;
+  createdAt: string;
+};
+
 export const fetchDashboard = () => fetchJson<DashboardResponse>("/viewer/dashboard");
 
 export const fetchUsers = async () => {
@@ -104,4 +113,14 @@ export const fetchProjects = async () => {
 export const fetchAuditLogs = async () => {
   const payload = await fetchJson<unknown>("/viewer/audit-logs");
   return normalizeList<AuditResponse>(payload);
+};
+
+export const fetchDataZoneProjects = async (domainId?: string) => {
+  const params = new URLSearchParams();
+  if (domainId) {
+    params.set("domainIdentifier", domainId);
+  }
+  const path = params.toString() ? `/viewer/datazone/projects?${params}` : "/viewer/datazone/projects";
+  const payload = await fetchJson<unknown>(path);
+  return normalizeList<DataZoneProjectResponse>(payload);
 };

@@ -85,6 +85,9 @@ export class ApiStack extends Stack {
     viewer.addResource("dashboard").addMethod("GET", viewerIntegration, authOptions);
     viewer.addResource("audit-logs").addMethod("GET", viewerIntegration, authOptions);
 
+    const datazone = viewer.addResource("datazone");
+    datazone.addResource("projects").addMethod("GET", viewerIntegration, authOptions);
+
     const group = admin.addResource("group");
     group.addMethod("POST", adminIntegration, authOptions);
     group.addMethod("PATCH", adminIntegration, authOptions);

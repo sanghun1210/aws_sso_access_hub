@@ -4,6 +4,7 @@
     "users": "사용자 디렉토리",
     "groups": "그룹 디렉토리",
     "projects": "프로젝트 디렉토리",
+    "datazone": "DataZone 프로젝트",
     "audit": "감사 로그"
   },
   "header": {

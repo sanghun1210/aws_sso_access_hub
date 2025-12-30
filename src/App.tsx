@@ -5,6 +5,7 @@ import Dashboard from "./pages/Dashboard";
 import UserDirectory from "./pages/UserDirectory";
 import GroupDirectory from "./pages/GroupDirectory";
 import ProjectDirectory from "./pages/ProjectDirectory";
+import DataZoneProjects from "./pages/DataZoneProjects";
 import AuditLog from "./pages/AuditLog";
 import AuthCallback from "./pages/AuthCallback";
 import { canAccess, getUserRole } from "./access";
@@ -32,6 +33,7 @@ export default function App() {
         <Route path="/users" element={<UserDirectory />} />
         <Route path="/groups" element={<AccessRoute access="groups" element={<GroupDirectory />} />} />
         <Route path="/projects" element={<ProjectDirectory />} />
+        <Route path="/datazone" element={<DataZoneProjects />} />
         <Route path="/audit" element={<AccessRoute access="audit" element={<AuditLog />} />} />
         <Route path="/auth/callback" element={<AuthCallback />} />
       </Route>

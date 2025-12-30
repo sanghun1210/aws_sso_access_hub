@@ -12,3 +12,4 @@ export const fetchUsersPage = api.fetchUsersPage;
 export const fetchGroups = api.fetchGroups;
 export const fetchProjects = api.fetchProjects;
 export const fetchAuditLogs = api.fetchAuditLogs;
+export const fetchDataZoneProjects = liveApi.fetchDataZoneProjects;

@@ -49,7 +49,7 @@ export default function ProfileDropdown({
         aria-haspopup="menu"
         aria-expanded={isOpen}
       >
-        <span className="grid h-6 w-6 place-items-center rounded-full bg-mint-600 text-[10px] font-semibold text-ink-900">
+        <span className="grid h-6 w-6 place-items-center rounded-full bg-indigo-600 text-[10px] font-semibold text-white">
           {(profile?.email ?? profile?.username ?? "U").slice(0, 1).toUpperCase()}
         </span>
         <span className="max-w-[160px] truncate text-left">

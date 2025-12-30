@@ -3,6 +3,7 @@
 from handlers.accounts import handle_accounts
 from handlers.audit import handle_audit_logs
 from handlers.dashboard import handle_dashboard
+from handlers.datazone import handle_datazone_projects
 from handlers.groups import handle_groups
 from handlers.health import handle_health
 from handlers.projects import handle_projects
@@ -37,6 +38,9 @@ def route_request(event, catalog_table, audit_table):
 
     if path.endswith("/viewer/accounts"):
         return handle_accounts(params, request_id)
+
+    if path.endswith("/viewer/datazone/projects"):
+        return handle_datazone_projects(params)
 
     # 404 Not Found
     return response({"message": "not found"}, status_code=404)

@@ -2,7 +2,7 @@ import { getUserProfile } from "./auth";
 import type { UserProfile } from "./auth";
 
 export type UserRole = "ct-admin" | "coe-admin" | "user";
-export type AccessKey = "dashboard" | "users" | "groups" | "projects" | "audit";
+export type AccessKey = "dashboard" | "users" | "groups" | "projects" | "datazone" | "audit";
 
 const normalizeGroup = (value: string) => value.trim().toLowerCase();
 
@@ -33,6 +33,7 @@ const accessMatrix: Record<AccessKey, UserRole[]> = {
   users: ["ct-admin", "coe-admin", "user"],
   groups: ["ct-admin", "coe-admin"],
   projects: ["ct-admin", "coe-admin", "user"],
+  datazone: ["ct-admin", "coe-admin", "user"],
   audit: ["ct-admin"],
 };
 

@@ -4,6 +4,7 @@
     "users": "User Directory",
     "groups": "Group Directory",
     "projects": "Project Directory",
+    "datazone": "DataZone Projects",
     "audit": "Audit Log"
   },
   "header": {
