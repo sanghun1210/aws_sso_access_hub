@@ -14,5 +14,11 @@ tsconfig.tsbuildinfo
 # Test coverage
 coverage/
 
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
 # Claude Code
 .claude/
