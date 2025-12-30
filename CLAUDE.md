@@ -16,6 +16,9 @@ npm install              # 의존성 설치
 npm run dev              # 개발 서버 시작 (Vite)
 npm run build            # 프로덕션 빌드 (TypeScript + Vite)
 npm run preview          # 프로덕션 빌드 미리보기
+npm test                 # 테스트 실행 (Vitest)
+npm run test:ui          # 테스트 UI로 실행
+npm run test:coverage    # 커버리지와 함께 테스트 실행
 ```
 
 ### 인프라 (AWS CDK)
@@ -92,8 +95,13 @@ Vite를 사용하는 `src/`의 React 19 SPA:
 
 - **커스텀 훅** (`src/hooks/`):
   - `useFilteredData`: 검색 기능을 위한 범용 데이터 필터링 훅
-  - `useTheme`: 테마 관리 (localStorage 지속성이 있는 light/dark/system 모드)
+  - `useTheme`: 테마 관리 (localStorage 지속성이 있는 light/dark 모드)
   - `useAuth`: 탭 간 동기화가 있는 인증 상태 관리
+
+- **테스트** (`src/hooks/__tests__/`, `src/components/__tests__/`):
+  - Vitest + React Testing Library 사용
+  - 90개 테스트, 98.59% 커버리지
+  - 모든 핵심 훅 및 컴포넌트 테스트 완료
 
 - **스타일링**: Tailwind CSS + shadcn/ui (Radix) + 다크 모드 지원
 
@@ -143,11 +151,11 @@ const filtered = useFilteredData(data, query, ["name", "email", "id"]);
 
 **useTheme** - 중앙 집중식 테마 관리:
 ```typescript
-const { mode, resolvedTheme, toggleTheme } = useTheme();
+const { theme, toggleTheme } = useTheme();
 ```
-- localStorage에 테마 기본 설정 저장
-- 시스템 기본 설정 감지 지원
+- localStorage에 테마 기본 설정 저장 (light/dark)
 - DOM에 테마 클래스 자동 적용
+- 간단한 토글 방식으로 단순화 (system 모드 제거)
 
 **useAuth** - 탭 간 동기화가 있는 인증 상태:
 ```typescript
@@ -197,6 +205,10 @@ const { isAuthenticated, profile, role } = useAuth();
    - 데이터 필터링/검색: `useFilteredData` 사용 또는 확장
    - 상태 관리: `useAuth` 및 `useTheme`의 패턴 따르기
    - 항상 타입 안전성을 위해 TypeScript 사용
+6. **테스트 작성** (새 컴포넌트/훅 생성 시):
+   - 테스트 파일 생성: `컴포넌트명.test.tsx` 또는 `훅명.test.ts`
+   - 기본 동작, 엣지 케이스, 사용자 상호작용 테스트
+   - `npm test` 실행하여 테스트 통과 확인
 
 ### 백엔드 변경 작업
 1. Lambda 코드: `infra/lambda/reader/handler.py` 또는 `infra/lambda/admin/handler.py` 편집
@@ -213,9 +225,19 @@ const { isAuthenticated, profile, role } = useAuth();
 5. `src/api/index.ts` exports 업데이트
 
 ### 테스트
-- 프론트엔드: Mock 모드를 사용하여 `npm run dev`로 수동 테스트
-- 백엔드: AWS에 배포하고 실제 Identity Center 데이터로 테스트
-- 항상 다양한 사용자 역할(CT Admin, CoE Admin, User)로 테스트
+- **자동 테스트** (프론트엔드):
+  - `npm test` - Vitest로 유닛/통합 테스트 실행
+  - `npm run test:ui` - 테스트 UI로 실행 (개발 중 유용)
+  - `npm run test:coverage` - 커버리지 리포트 생성
+  - 테스트 작성 시:
+    - 모든 커스텀 훅은 `src/hooks/__tests__/`에 테스트 작성
+    - 모든 컴포넌트는 `src/components/__tests__/`에 테스트 작성
+    - React Testing Library 사용 (렌더링, 사용자 이벤트, assertion)
+    - vitest의 vi.mock()으로 외부 의존성 모킹
+- **수동 테스트**:
+  - 프론트엔드: Mock 모드를 사용하여 `npm run dev`로 테스트
+  - 백엔드: AWS에 배포하고 실제 Identity Center 데이터로 테스트
+  - 항상 다양한 사용자 역할(CT Admin, CoE Admin, User)로 테스트
 
 ### Git 커밋
 - **커밋 메시지는 한글로 작성**

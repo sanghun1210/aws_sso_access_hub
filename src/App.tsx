@@ -1,4 +1,5 @@
 import { Navigate, Route, Routes } from "react-router-dom";
+import type { ReactElement } from "react";
 import AppShell from "./layouts/AppShell";
 import Dashboard from "./pages/Dashboard";
 import UserDirectory from "./pages/UserDirectory";
@@ -11,7 +12,7 @@ import type { AccessKey } from "./access";
 
 type AccessRouteProps = {
   access: AccessKey;
-  element: JSX.Element;
+  element: ReactElement;
 };
 
 function AccessRoute({ access, element }: AccessRouteProps) {
