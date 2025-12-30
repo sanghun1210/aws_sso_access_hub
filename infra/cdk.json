@@ -17,6 +17,8 @@
     ]
   },
   "context": {
+    "ssoInstanceArn": "arn:aws:sso:::instance/ssoins-7230ada41337c22a",
+    "identityStoreId": "d-9b6707f9f3",
     "@aws-cdk/aws-signer:signingProfileNamePassedToCfn": true,
     "@aws-cdk/aws-ecs-patterns:secGroupsDisablesImplicitOpenListener": true,
     "@aws-cdk/aws-lambda:recognizeLayerVersion": true,
