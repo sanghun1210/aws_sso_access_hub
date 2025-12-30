@@ -10,6 +10,7 @@ import { startLogin } from "../auth";
 import ErrorState from "../components/ErrorState";
 import { isUnauthorizedError } from "../api/client";
 import LoadingState from "../components/LoadingState";
+import { useFilteredData } from "../hooks/useFilteredData";
 
 type GroupRow = {
   id: string;
@@ -72,13 +73,11 @@ export default function GroupDirectory() {
     }
   }, [groups, selectedId]);
 
+  // useFilteredData 훅으로 텍스트 검색 필터링
+  const filteredByQuery = useFilteredData(groups, query, ["name", "projectId", "affiliate"]);
+
   const rows: GroupRow[] = useMemo(() => {
-    return groups
-      .filter((group) =>
-        [group.name, group.projectId, group.affiliate].some((value) =>
-          value.toLowerCase().includes(query.toLowerCase())
-        )
-      )
+    return filteredByQuery
       .filter((group) => (affiliate === "all" ? true : group.affiliate === affiliate))
       .map((group) => ({
         id: group.id,
@@ -87,7 +86,7 @@ export default function GroupDirectory() {
         projectId: group.projectId,
         members: group.members ?? group.memberCount ?? 0,
       }));
-  }, [affiliate, query, groups]);
+  }, [affiliate, filteredByQuery]);
 
   const selected = groups.find((group) => group.id === selectedId) ?? groups[0];
   const membersForSelected = useMemo(() => {

@@ -9,6 +9,7 @@ import { startLogin } from "../auth";
 import ErrorState from "../components/ErrorState";
 import { isUnauthorizedError } from "../api/client";
 import LoadingState from "../components/LoadingState";
+import { useFilteredData } from "../hooks/useFilteredData";
 
 type ProjectRow = {
   id: string;
@@ -40,21 +41,18 @@ export default function ProjectDirectory() {
     }
   }, [projects, selectedId]);
 
+  // useFilteredData 훅으로 필터링
+  const filtered = useFilteredData(projects, query, ["name", "projectId", "affiliate"]);
+
   const rows: ProjectRow[] = useMemo(() => {
-    return projects
-      .filter((project) =>
-        [project.name, project.projectId, project.affiliate].some((value) =>
-          value.toLowerCase().includes(query.toLowerCase())
-        )
-      )
-      .map((project) => ({
-        id: project.id,
-        name: project.name,
-        projectId: project.projectId,
-        affiliate: project.affiliate.toUpperCase(),
-        members: project.members,
-      }));
-  }, [query, projects]);
+    return filtered.map((project) => ({
+      id: project.id,
+      name: project.name,
+      projectId: project.projectId,
+      affiliate: project.affiliate.toUpperCase(),
+      members: project.members,
+    }));
+  }, [filtered]);
 
   const selected = projects.find((project) => project.id === selectedId) ?? projects[0];
 

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { NavLink, Outlet, useLocation } from "react-router-dom";
+import { NavLink, Outlet } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
   LayoutDashboard,
@@ -12,9 +12,11 @@ import {
   Moon,
   Sun,
 } from "lucide-react";
-import { getUserProfile, handleAuthCallback, isAuthenticated, logout, startLogin } from "../auth";
+import { logout, startLogin } from "../auth";
 import type { LucideIcon } from "lucide-react";
-import { canAccess, getRoleFromProfile } from "../access";
+import { canAccess } from "../access";
+import { useTheme } from "../hooks/useTheme";
+import { useAuth } from "../hooks/useAuth";
 
 type NavItem = {
   to: string;
@@ -31,78 +33,19 @@ const navItems: NavItem[] = [
   { to: "/audit", labelKey: "nav.audit", icon: ClipboardCheck, access: "audit" },
 ];
 
-const THEME_KEY = "dap-theme";
-
-type ThemeMode = "light" | "dark" | "system";
-
-const resolveTheme = (mode: ThemeMode) => {
-  if (mode === "system") {
-    return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-  }
-  return mode;
-};
-
 export default function AppShell() {
   const { t, i18n } = useTranslation();
-  const [mode, setMode] = useState<ThemeMode>("system");
-  const [authed, setAuthed] = useState(isAuthenticated());
+  const { resolvedTheme, toggleTheme } = useTheme();
+  const { isAuthenticated: authed, profile, role } = useAuth();
   const [profileOpen, setProfileOpen] = useState(false);
-  const [profile, setProfile] = useState(getUserProfile());
   const profileRef = useRef<HTMLDivElement | null>(null);
-  const location = useLocation();
   const groupsStatus = profile?.groupsStatus ?? "missing";
-  const role = getRoleFromProfile(profile);
   const roleLabel =
     role === "ct-admin"
       ? t("profile.roleCtAdmin")
       : role === "coe-admin"
         ? t("profile.roleCoeAdmin")
         : t("profile.roleUser");
-
-  useEffect(() => {
-    const stored = localStorage.getItem(THEME_KEY) as ThemeMode | null;
-    if (stored) {
-      setMode(stored);
-    }
-  }, []);
-
-  useEffect(() => {
-    const root = document.documentElement;
-    const applyTheme = (theme: "light" | "dark") => {
-      if (theme === "light") {
-        root.classList.add("theme-light");
-      } else {
-        root.classList.remove("theme-light");
-      }
-    };
-
-    const theme = resolveTheme(mode);
-    applyTheme(theme);
-    localStorage.setItem(THEME_KEY, mode);
-
-    if (mode === "system") {
-      const media = window.matchMedia("(prefers-color-scheme: dark)");
-      const handler = () => applyTheme(media.matches ? "dark" : "light");
-      media.addEventListener("change", handler);
-      return () => media.removeEventListener("change", handler);
-    }
-
-    return undefined;
-  }, [mode]);
-
-  useEffect(() => {
-    setAuthed(isAuthenticated());
-    setProfile(getUserProfile());
-  }, [location.pathname]);
-
-  useEffect(() => {
-    const onStorage = () => {
-      setAuthed(isAuthenticated());
-      setProfile(getUserProfile());
-    };
-    window.addEventListener("storage", onStorage);
-    return () => window.removeEventListener("storage", onStorage);
-  }, []);
 
   useEffect(() => {
     if (!profileOpen) return undefined;
@@ -115,14 +58,6 @@ export default function AppShell() {
     window.addEventListener("pointerdown", handleClick);
     return () => window.removeEventListener("pointerdown", handleClick);
   }, [profileOpen]);
-
-  const toggleTheme = () => {
-    setMode((prev) => {
-      if (prev === "system") return "light";
-      if (prev === "light") return "dark";
-      return "system";
-    });
-  };
 
   const toggleLocale = () => {
     i18n.changeLanguage(i18n.language === "ko" ? "en" : "ko");
@@ -183,7 +118,7 @@ export default function AppShell() {
                 className="rounded-full border border-ink-700/70 p-2 text-ink-100/80 hover:text-ink-100"
                 aria-label={t("common.toggleTheme")}
               >
-                {resolveTheme(mode) === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+                {resolvedTheme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
               </button>
               <button
                 onClick={toggleLocale}
@@ -227,7 +162,7 @@ export default function AppShell() {
                           {t("profile.groupsTitle")}
                         </p>
                         <div className="mt-2 space-y-1">
-                          {groupsStatus === "loaded" ? (
+                          {groupsStatus === "loaded" && profile ? (
                             profile.groups.slice(0, 4).map((group) => (
                               <div
                                 key={group}
@@ -246,7 +181,6 @@ export default function AppShell() {
                       <button
                         onClick={() => {
                           logout();
-                          setAuthed(false);
                           setProfileOpen(false);
                         }}
                         className="mt-4 w-full rounded-xl border border-ink-700/70 px-3 py-2 text-xs text-ink-100/80 hover:text-ink-100"

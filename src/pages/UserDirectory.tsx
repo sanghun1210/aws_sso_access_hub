@@ -10,6 +10,7 @@ import { startLogin } from "../auth";
 import ErrorState from "../components/ErrorState";
 import { isUnauthorizedError } from "../api/client";
 import LoadingState from "../components/LoadingState";
+import { useFilteredData } from "../hooks/useFilteredData";
 
 type UserRow = {
   id: string;
@@ -49,8 +50,7 @@ const affiliateStyles: Record<string, { label: string; className: string }> = {
 export default function UserDirectory() {
   const { t } = useTranslation();
   const [query, setQuery] = useState("");
-  const queryTerm = query.trim().toLowerCase();
-  const isSearchActive = queryTerm.length > 0;
+  const isSearchActive = query.trim().length > 0;
   const {
     data,
     isLoading,
@@ -90,14 +90,10 @@ export default function UserDirectory() {
     }
   }, [selectedId, users]);
 
+  // useFilteredData 훅으로 필터링
+  const filtered = useFilteredData(users, query, ["userName", "displayName", "name", "email"]);
+
   const rows: UserRow[] = useMemo(() => {
-    const filtered = isSearchActive
-      ? users.filter((user) =>
-          [user.userName ?? "", user.displayName ?? "", user.name ?? "", user.email ?? ""].some((value) =>
-            value.toLowerCase().includes(queryTerm)
-          )
-        )
-      : users;
     return filtered.map((user) => ({
       id: user.id,
       affiliate: user.affiliate,
@@ -105,7 +101,7 @@ export default function UserDirectory() {
       displayName: user.displayName ?? user.name ?? user.userName ?? "",
       email: user.email ?? "",
     }));
-  }, [isSearchActive, queryTerm, users]);
+  }, [filtered]);
 
   const selected = users.find((user) => user.id === selectedId) ?? users[0];
 
