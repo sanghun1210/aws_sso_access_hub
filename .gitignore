@@ -11,5 +11,8 @@ cdk.out
 # Build artifacts
 tsconfig.tsbuildinfo
 
+# Test coverage
+coverage/
+
 # Claude Code
 .claude/
