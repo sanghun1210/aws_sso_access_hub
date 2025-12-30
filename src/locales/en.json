@@ -39,6 +39,7 @@
     "searchPlaceholder": "Username, display name, email",
     "basic": "Basic",
     "email": "Email",
+    "status": "Status",
     "affiliate": "Affiliate",
     "groups": "Groups",
     "projects": "Projects"
@@ -79,6 +80,7 @@
     "empty": "No results found."
   },
   "columns": {
+    "user": "User",
     "userName": "Username",
     "displayName": "Display name",
     "email": "Email",
@@ -86,6 +88,7 @@
     "affiliate": "Affiliate",
     "group": "Group",
     "project": "Project",
+    "projects": "Projects",
     "projectId": "Project ID",
     "members": "Members",
     "users": "Users",

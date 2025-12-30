@@ -1,9 +1,13 @@
 import React from "react";
+import { ArrowUpDown, ArrowUp, ArrowDown } from "lucide-react";
+
+type SortDirection = "asc" | "desc" | null;
 
 type Column<T> = {
   key: keyof T;
   label: string;
   width?: string;
+  sortable?: boolean;
 };
 
 type DataTableProps<T extends { id: string }> = {
@@ -12,6 +16,9 @@ type DataTableProps<T extends { id: string }> = {
   selectedId?: string | null;
   onSelect?: (row: T) => void;
   emptyMessage?: string;
+  sortKey?: keyof T | null;
+  sortDirection?: SortDirection;
+  onSort?: (key: keyof T) => void;
 };
 
 export default function DataTable<T extends { id: string }>({
@@ -20,7 +27,20 @@ export default function DataTable<T extends { id: string }>({
   selectedId,
   onSelect,
   emptyMessage = "No results found.",
+  sortKey,
+  sortDirection,
+  onSort,
 }: DataTableProps<T>) {
+  const getSortIcon = (colKey: keyof T) => {
+    if (sortKey !== colKey) {
+      return <ArrowUpDown className="h-3.5 w-3.5 opacity-40" />;
+    }
+    if (sortDirection === "asc") {
+      return <ArrowUp className="h-3.5 w-3.5" />;
+    }
+    return <ArrowDown className="h-3.5 w-3.5" />;
+  };
+
   return (
     <div className="overflow-hidden rounded-2xl border border-ink-700/60 bg-ink-800/80 dark:bg-ink-800/60 shadow-soft backdrop-blur-sm">
       <table className="w-full text-left text-sm">
@@ -29,10 +49,16 @@ export default function DataTable<T extends { id: string }>({
             {columns.map((col) => (
               <th
                 key={String(col.key)}
-                className="px-5 py-3.5 text-xs font-semibold uppercase tracking-[0.2em]"
+                className={`px-5 py-3.5 text-xs font-semibold uppercase tracking-[0.2em] ${
+                  col.sortable ? "cursor-pointer select-none hover:bg-ink-700/40 transition-colors" : ""
+                }`}
                 style={{ width: col.width }}
+                onClick={() => col.sortable && onSort?.(col.key)}
               >
-                {col.label}
+                <div className="flex items-center gap-2">
+                  {col.label}
+                  {col.sortable && getSortIcon(col.key)}
+                </div>
               </th>
             ))}
           </tr>

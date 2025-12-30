@@ -39,6 +39,7 @@
     "searchPlaceholder": "사용자명, 표시이름, 이메일",
     "basic": "기본 정보",
     "email": "이메일",
+    "status": "상태",
     "affiliate": "계열사",
     "groups": "소속 그룹",
     "projects": "참여 프로젝트"
@@ -79,6 +80,7 @@
     "empty": "검색 결과가 없습니다."
   },
   "columns": {
+    "user": "사용자",
     "userName": "사용자명",
     "displayName": "표시 이름",
     "email": "이메일",
@@ -86,6 +88,7 @@
     "affiliate": "계열사",
     "group": "그룹",
     "project": "프로젝트",
+    "projects": "프로젝트",
     "projectId": "프로젝트 ID",
     "members": "멤버",
     "users": "사용자",
